@@ -1,0 +1,9 @@
+# Copie este arquivo para ".dev.vars" (mesma pasta) e troque os valores.
+# ".dev.vars" está no .gitignore — nunca o envie ao GitHub.
+
+# Senha de acesso ao painel /api/admin/*. Gere uma longa e aleatória, ex.:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+ADMIN_TOKEN=troque-por-um-valor-longo-e-aleatorio
+
+# "Sal" usado para transformar o IP em um hash irreversível no limite de requisições.
+HASH_SALT=troque-por-outro-valor-longo-e-aleatorio

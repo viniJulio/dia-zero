@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces/wght.css";
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource-variable/figtree/wght.css";
+
+/* Identidade visual: papel quente + tinta + noite (índigo) + alvorada (coral). */
+@theme {
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #faf6ef;
+  --color-paper-2: #f3ecdf;
+  --color-ink: #1d1b2f;
+  --color-ink-soft: #4a4760;
+  --color-night: #1f1d45;
+  --color-night-2: #2d2a63;
+  --color-dawn: #f26b4e;
+  --color-dawn-ink: #b83a22; /* versão escura do coral: texto legível sobre o papel (contraste ≥ 4,5:1) */
+  --color-sun: #f5b94a;
+
+  --animate-float: float 7s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(-1deg);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-night-2);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* Em fundos escuros o anel de foco precisa ser claro. */
+  .bg-night :focus-visible {
+    outline-color: var(--color-sun);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

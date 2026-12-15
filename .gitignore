@@ -1,0 +1,17 @@
+# dependências e builds
+node_modules/
+dist/
+.wrangler/
+
+# segredos locais — NUNCA versionar
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# sistema / editor
+.DS_Store
+*.log
+.vscode/
+.idea/
+coverage/

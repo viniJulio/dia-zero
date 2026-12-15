@@ -1,0 +1,27 @@
+{
+  "name": "dia-zero",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dia Zero — o primeiro dia da sua história, em dados. (nome provisório)",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @diazero/api\" \"npm run dev -w @diazero/web\"",
+    "build": "npm run build -w @diazero/web",
+    "typecheck": "npm run typecheck -w @diazero/shared && npm run typecheck -w @diazero/api && npm run typecheck -w @diazero/web",
+    "test": "npm run test -w @diazero/shared && npm run test -w @diazero/api",
+    "db:migrate:local": "npm run db:migrate:local -w @diazero/api",
+    "db:migrate:remote": "npm run db:migrate:remote -w @diazero/api",
+    "smoke": "npm run smoke -w @diazero/api",
+    "deploy": "npm run check:launch -w @diazero/web && npm run build && npm run deploy -w @diazero/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}

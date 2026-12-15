@@ -1,0 +1,86 @@
+import { BRAND } from "@diazero/shared";
+import type { ReactNode } from "react";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="font-display text-2xl font-semibold text-night">{title}</h2>
+      <div className="mt-3 space-y-3 leading-relaxed text-ink-soft">{children}</div>
+    </section>
+  );
+}
+
+/**
+ * Política de privacidade em linguagem simples (fase de teste / lista de espera).
+ * É um ponto de partida e DEVE ser revisada por um advogado antes do lançamento público.
+ */
+export function Privacy() {
+  const contact = BRAND.contactEmail ? (
+    <a className="font-semibold text-dawn-ink underline" href={`mailto:${BRAND.contactEmail}`}>
+      {BRAND.contactEmail}
+    </a>
+  ) : (
+    <strong>[e-mail de contato a definir antes do lançamento]</strong>
+  );
+
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-14">
+      <h1 className="font-display text-4xl font-semibold tracking-tight text-night sm:text-5xl">Política de Privacidade</h1>
+      <p className="mt-3 text-sm text-ink-soft">Atualizada em 15 de dezembro de 2026</p>
+
+      <Section title="Quem somos">
+        <p>
+          O {BRAND.name} é um projeto em fase de teste. Nesta etapa só oferecemos uma lista de espera: ainda não vendemos nada. O responsável pelos dados é{" "}
+          {BRAND.controllerName ? <strong>{BRAND.controllerName}</strong> : <strong>[responsável a definir antes do lançamento]</strong>}.
+        </p>
+      </Section>
+
+      <Section title="O que guardamos">
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Seu e-mail</strong>, o texto exato do consentimento que você aceitou e a data em que aceitou.
+          </li>
+          <li>
+            <strong>O plano que você marcou como interesse</strong> e o valor de teste que apareceu para você.
+          </li>
+          <li>
+            <strong>Métricas anônimas de uso</strong>: se a página foi vista, se um botão foi clicado, de qual site você veio e parâmetros de campanha (utm). Elas usam
+            um código aleatório que muda a cada dia e <strong>nunca</strong> incluem seu e-mail.
+          </li>
+          <li>
+            <strong>Um hash do seu IP</strong> (uma conversão irreversível) apenas para limitar abusos e robôs. O IP em si não é gravado por nós.
+          </li>
+        </ul>
+        <p>
+          No seu navegador guardamos duas informações técnicas (armazenamento local, não cookies): a variante de valor de teste que você viu e o código aleatório
+          diário. Se o seu navegador enviar o sinal “Não rastrear” ou “Global Privacy Control”, não registramos as métricas de uso.
+        </p>
+      </Section>
+
+      <Section title="Para que usamos">
+        <p>
+          Para avisar você quando o produto abrir (e, se você escolheu um plano, sobre ele) e para entender quais opções interessam mais, a fim de decidirmos o que
+          construir primeiro. A base legal é o seu <strong>consentimento</strong>. Você pode retirá-lo quando quiser.
+        </p>
+      </Section>
+
+      <Section title="Com quem compartilhamos">
+        <p>
+          Não vendemos nem alugamos seus dados. Usamos a Cloudflare para hospedar o site e o banco de dados; por isso os dados podem ser processados em servidores
+          fora do Brasil, com as proteções contratuais do provedor.
+        </p>
+      </Section>
+
+      <Section title="Por quanto tempo">
+        <p>Guardamos sua inscrição enquanto o projeto existir ou até você pedir a exclusão, o que vier primeiro.</p>
+      </Section>
+
+      <Section title="Seus direitos">
+        <p>
+          Pela LGPD, você pode pedir acesso, correção ou exclusão dos seus dados, e retirar o consentimento, a qualquer momento. Escreva para {contact}. Responderemos o mais
+          rápido possível.
+        </p>
+      </Section>
+    </main>
+  );
+}

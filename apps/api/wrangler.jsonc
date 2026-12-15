@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dia-zero",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // O site (apps/web) é construído em ../web/dist e servido como arquivos estáticos
+  // pelo próprio Worker: sem custo por requisição de arquivo e sem CORS (mesma origem).
+  // Só as rotas /api/* executam código (e contam no limite gratuito de requisições).
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dia-zero",
+      // Em desenvolvimento local o id é ignorado. Em produção, rode
+      // `npx wrangler d1 create dia-zero` e cole aqui o database_id gerado.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "observability": { "enabled": true }
+
+  // Segredos (NÃO colocar aqui): ADMIN_TOKEN e HASH_SALT.
+  //  - local:     arquivo apps/api/.dev.vars  (veja .dev.vars.example)
+  //  - produção:  npx wrangler secret put ADMIN_TOKEN / HASH_SALT
+}
