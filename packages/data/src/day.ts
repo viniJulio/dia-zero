@@ -1,10 +1,10 @@
 import { ceu, lua } from "./astro";
 import { CHAPTER_IDS, CHAPTER_TIER, unavailable, type Chapter, type ChapterId } from "./chapter";
 import { parseISODate, type YMD } from "./dates";
-import { dolar, poderDeCompra, salarioMinimo } from "./econ";
+import { dolar, PLANO_REAL, poderDeCompra, salarioMinimo } from "./econ";
 import { fusoDoMunicipio, municipioPorId, type Municipio } from "./geo";
 import { vidaEmNumeros } from "./life";
-import { nome as nomeCapitulo } from "./names";
+import { nome as nomeCapitulo, PRIMEIRA_DECADA } from "./names";
 import type { NetDeps } from "./net";
 import { clima } from "./weather";
 import { evento, mesmoDia } from "./wikidata";
@@ -25,6 +25,11 @@ export interface DayInput {
    * (Etapa 3) ou para conferência interna. Se falso, eles NÃO são calculados (não gasta fonte nem vaza conteúdo).
    */
   incluirCompletos: boolean;
+  /**
+   * Para a prévia do site, que roda no navegador sem acesso às fontes na internet: os capítulos que dependem de fonte ao vivo
+   * (clima, eventos, famosos) viram "indisponível" com esse motivo, em vez de tentar e falhar.
+   */
+  semFontesAoVivo?: boolean;
 }
 
 export interface Day {
@@ -44,6 +49,20 @@ export const NASCIMENTO_MINIMO = "1900-01-01";
 
 /** Tempo máximo total esperando as fontes ao vivo. Passou disso, o capítulo vira "indisponível" (tentar de novo). */
 const ORCAMENTO_MS = 15_000;
+
+/**
+ * Para capítulos selados: se a data de nascimento já exclui o capítulo, diz o motivo (sem calcular nada do capítulo).
+ * Só regras que dependem apenas da data; o que depende de fonte ao vivo (famosos, eventos) não é afirmado aqui.
+ */
+function semDadosParaEstaData(id: ChapterId, birth: YMD, nascimento: string): string | undefined {
+  if (id === "poder_de_compra" && nascimento < PLANO_REAL) {
+    return "Só existe para quem nasceu a partir de julho de 1994 (Plano Real): antes, a inflação passava de 20% ao mês e um cálculo por mês seria impreciso.";
+  }
+  if (id === "nome" && Math.floor(birth.y / 10) * 10 < PRIMEIRA_DECADA) {
+    return "O Censo 2022 só tem nomes de pessoas nascidas a partir de 1930.";
+  }
+  return undefined;
+}
 
 function comLimite<T>(id: ChapterId, trabalho: () => Promise<Chapter<T>> | Chapter<T>): Promise<Chapter> {
   const fallback = (motivo: string): Chapter =>
@@ -83,17 +102,22 @@ export async function buildDay(input: DayInput, deps: NetDeps = {}): Promise<Day
   const tz = fusoDoMunicipio(municipio);
   const nome = input.nome ?? "";
 
+  const aoVivo = (id: ChapterId, trabalho: () => Promise<Chapter>): (() => Promise<Chapter> | Chapter) =>
+    input.semFontesAoVivo
+      ? () => unavailable(id, "Esta prévia não acessa fontes na internet. No site publicado este capítulo é buscado ao vivo.", [], false)
+      : trabalho;
+
   // Cada capítulo é calculado em paralelo e isolado dos demais.
   const tarefas: Record<ChapterId, () => Promise<Chapter> | Chapter> = {
     lua: () => lua({ date: birth, time, tz }),
-    clima: () => clima({ date: birth, latitude: municipio.latitude, longitude: municipio.longitude, today: hoje }, deps),
+    clima: aoVivo("clima", () => clima({ date: birth, latitude: municipio.latitude, longitude: municipio.longitude, today: hoje }, deps)),
     dolar: () => dolar(birth),
     salario_minimo: () => salarioMinimo(birth),
     vida_em_numeros: () => vidaEmNumeros(birth, today),
     nome: () => nomeCapitulo(nome, birth),
     poder_de_compra: () => poderDeCompra(birth),
-    evento: () => evento(birth, deps),
-    mesmo_dia: () => mesmoDia(birth, deps),
+    evento: aoVivo("evento", () => evento(birth, deps)),
+    mesmo_dia: aoVivo("mesmo_dia", () => mesmoDia(birth, deps)),
     ceu: () => ceu({ date: birth, time, tz }),
   };
 
@@ -101,7 +125,8 @@ export async function buildDay(input: DayInput, deps: NetDeps = {}): Promise<Day
     CHAPTER_IDS.map(async (id): Promise<[ChapterId, Chapter]> => {
       if (CHAPTER_TIER[id] === "full" && !input.incluirCompletos) {
         // Nada é calculado nem enviado: só o aviso de que o capítulo existe.
-        return [id, { id, tier: "full", status: "locked" }];
+        const motivo = semDadosParaEstaData(id, birth, input.nascimento);
+        return [id, motivo ? { id, tier: "full", status: "locked", semDadosParaEstaData: motivo } : { id, tier: "full", status: "locked" }];
       }
       return [id, await comLimite(id, tarefas[id])];
     }),

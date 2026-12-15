@@ -77,6 +77,11 @@ export interface ChapterLocked {
   id: ChapterId;
   tier: "full";
   status: "locked";
+  /**
+   * Preenchido quando já sabemos, só pela data de nascimento, que este capítulo NÃO existe para a pessoa
+   * (ex.: "R$ 100 de hoje" antes de jul/1994). Evita vender algo que não vai aparecer. Não vaza conteúdo.
+   */
+  semDadosParaEstaData?: string;
 }
 
 export type Chapter<T = unknown> = ChapterOk<T> | ChapterUnavailable | ChapterLocked;

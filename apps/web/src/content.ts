@@ -1,4 +1,5 @@
 import type { PlanId } from "@diazero/shared";
+import type { ChapterId } from "@diazero/data";
 import type { IconName } from "./components/Icon";
 
 /** Textos do site. Preços NÃO ficam aqui: vêm de @diazero/shared (fonte única). */
@@ -92,3 +93,29 @@ export const FAQ: { q: string; a: string }[] = [
     a: "Usamos só para avisar sobre o lançamento e, se você escolher um plano, sobre ele. Não vendemos seus dados. Detalhes na Política de Privacidade.",
   },
 ];
+
+/** Como cada capítulo aparece na tela de resultado (título e ícone). */
+export const CHAPTER_UI: Record<ChapterId, { icon: IconName; title: string }> = {
+  lua: { icon: "moon", title: "A lua do seu dia" },
+  vida_em_numeros: { icon: "hourglass", title: "Sua vida em números" },
+  dolar: { icon: "dollar", title: "O dólar no seu dia" },
+  salario_minimo: { icon: "dollar", title: "O salário mínimo no seu dia" },
+  clima: { icon: "cloud", title: "O clima, estimado" },
+  nome: { icon: "letter", title: "Seu nome na sua década" },
+  poder_de_compra: { icon: "trend", title: "Seus R$ 100 de hoje" },
+  evento: { icon: "globe", title: "O Brasil e o mundo naquele dia" },
+  mesmo_dia: { icon: "users", title: "Quem nasceu no mesmo dia" },
+  ceu: { icon: "star", title: "O mapa do céu" },
+};
+
+/** Ordem dos capítulos gratuitos e dos selados na tela de resultado. */
+export const FREE_ORDER: ChapterId[] = ["lua", "vida_em_numeros", "dolar", "salario_minimo", "clima"];
+export const LOCKED_ORDER: ChapterId[] = ["nome", "poder_de_compra", "evento", "mesmo_dia", "ceu"];
+
+/** O que cada capítulo selado promete (a mesma frase da página inicial). */
+export const LOCKED_TEXT: Partial<Record<ChapterId, string>> = Object.fromEntries(
+  FULL_CHAPTERS.flatMap((c) => {
+    const id = (Object.keys(CHAPTER_UI) as ChapterId[]).find((k) => CHAPTER_UI[k].title === c.title);
+    return id ? [[id, c.text] as const] : [];
+  }),
+);

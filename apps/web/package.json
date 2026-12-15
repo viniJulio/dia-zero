@@ -8,9 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "check:launch": "node scripts/check-config.mjs",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:preview": "tsc --noEmit && vite build --mode preview"
   },
   "dependencies": {
+    "@diazero/data": "*",
     "@diazero/shared": "*",
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.2",

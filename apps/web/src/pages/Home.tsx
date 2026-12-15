@@ -5,6 +5,7 @@ import { Icon } from "../components/Icon";
 import { MoonRow } from "../components/MoonRow";
 import { FAQ, FREE_CHAPTERS, FULL_CHAPTERS, OCCASIONS, PLAN_COPY, STEPS } from "../content";
 import { track } from "../lib/api";
+import { Link } from "../lib/router";
 
 interface Props {
   variant: Variant;
@@ -28,28 +29,31 @@ export function Home({ variant, onJoin }: Props) {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-3.5 py-1.5 text-sm font-medium">
               <span className="size-2 rounded-full bg-dawn" aria-hidden="true" />
-              Em construção · lista de espera aberta
+              Parte gratuita no ar · compra em breve
             </p>
             <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.02] tracking-tight text-night sm:text-6xl lg:text-7xl">
               O primeiro dia da sua história, <em className="font-medium italic text-dawn-ink">em dados.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Estamos construindo um jeito de descobrir como era o mundo no dia em que alguém nasceu: a lua no céu, o clima, o dólar, o salário mínimo
-              e o que acontecia no Brasil. Entre na lista e seja avisado quando abrir.
+              Descubra como era o mundo no dia em que alguém nasceu: a lua no céu, o clima, o dólar, o salário mínimo e quantos dias de vida já se passaram.
+              É de graça e não precisa de cadastro. Os capítulos completos ainda vão abrir: entre na lista para saber primeiro.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                to="descobrir"
+                className="rounded-full bg-dawn px-7 py-4 text-center text-base font-bold text-night shadow-lg shadow-dawn/30 transition hover:brightness-105"
+              >
+                Descubra o seu dia, de graça
+              </Link>
               <button
                 type="button"
                 onClick={() => onJoin()}
-                className="rounded-full bg-dawn px-7 py-4 text-base font-bold text-night shadow-lg shadow-dawn/30 transition hover:brightness-105"
+                className="rounded-full border border-ink/20 px-7 py-4 text-center text-base font-semibold transition hover:bg-white"
               >
-                Quero ser avisado
+                Entrar na lista de espera
               </button>
-              <a href="#descobrir" className="rounded-full border border-ink/20 px-7 py-4 text-center text-base font-semibold transition hover:bg-white">
-                Ver o que vem por aí
-              </a>
             </div>
-            <p className="mt-4 text-sm text-ink-soft">Sem cartão. Só um aviso quando abrirmos.</p>
+            <p className="mt-4 text-sm text-ink-soft">Sem cartão e sem cadastro para a parte gratuita.</p>
           </div>
           <CertificatePreview />
         </div>
@@ -62,12 +66,12 @@ export function Home({ variant, onJoin }: Props) {
             O que você vai descobrir sobre o seu dia
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-ink-soft">
-            Uma parte será de graça. A outra abre quando você quiser guardar ou presentear. Nem tudo estará pronto no primeiro dia: abrimos cada capítulo
+            Uma parte já é de graça. A outra abrirá quando você quiser guardar ou presentear. Nem tudo estará pronto no primeiro dia: abrimos cada capítulo
             conforme confirmamos as fontes dos dados.
           </p>
 
           <h3 className="mt-12 flex items-center gap-3 text-sm font-bold uppercase tracking-[0.18em] text-dawn-ink">
-            <span className="rounded-full bg-dawn/20 px-3 py-1">Grátis</span> para todo mundo
+            <span className="rounded-full bg-dawn/20 px-3 py-1">Grátis</span> já funciona
           </h3>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FREE_CHAPTERS.map((c) => (

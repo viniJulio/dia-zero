@@ -5,3 +5,8 @@ export type { Municipio, UF } from "./geo";
 export { CHAPTER_IDS, CHAPTER_TIER, SOURCES } from "./chapter";
 export type { Chapter, ChapterId, ChapterLocked, ChapterOk, ChapterUnavailable, Quality, Source } from "./chapter";
 export type { FetchLike, NetDeps } from "./net";
+export type { CeuData, LuaData } from "./astro";
+export type { ClimaData } from "./weather";
+export type { DolarData, PoderDeCompraData, SalarioData } from "./econ";
+export type { NomeData } from "./names";
+export type { VidaData } from "./life";

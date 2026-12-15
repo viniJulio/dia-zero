@@ -118,7 +118,7 @@ console.log("O dia do nascimento");
   check("lua pronta (cálculo local)", d.capitulos?.lua?.status === "ok");
   check("dólar de 15/01/1990 pronto (snapshot)", d.capitulos?.dolar?.status === "ok");
   check("clima: pronto ou indisponível com motivo (depende da rede)", ["ok", "unavailable"].includes(d.capitulos?.clima?.status));
-  check("capítulo selado só avisa que existe", JSON.stringify(d.capitulos?.nome) === JSON.stringify({ id: "nome", tier: "full", status: "locked" }));
+  check("capítulo selado só avisa que existe", JSON.stringify(d.capitulos?.nome) === JSON.stringify({ id: "nome", tier: "full", status: "locked" }) && d.capitulos?.poder_de_compra?.semDadosParaEstaData?.includes("1994"));
   check("nenhum conteúdo selado vaza na resposta", !/posicaoNaDecada|longitudeEcliptica|valemHoje|noMundo/.test(JSON.stringify(d)));
   check("o nome digitado NÃO é devolvido", !JSON.stringify(d).includes("Zuleide") && !JSON.stringify(d).includes("Xablau"));
 

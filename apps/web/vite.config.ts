@@ -9,7 +9,7 @@ import { defineConfig, type Plugin } from "vite";
  * para o nome do produto ter uma única fonte. Sem siteUrl, as tags que dependem dele são removidas
  * (um og:image relativo não funciona em redes sociais).
  */
-function brandHtml(): Plugin {
+function brandHtml(preview: boolean): Plugin {
   return {
     name: "brand-html",
     transformIndexHtml(html) {
@@ -19,7 +19,13 @@ function brandHtml(): Plugin {
             .split("\n")
             .filter((line) => !line.includes("__SITE_URL__"))
             .join("\n");
-      return withoutSiteUrl
+      const html2 = preview
+        ? withoutSiteUrl.replace(
+            "</title>",
+            `</title>\n    <meta name="claude:search" content="Prévia navegável de um site brasileiro em que a pessoa informa data, hora e cidade de nascimento e vê, de graça, a fase da lua, o dólar, o salário mínimo, a vida em números e um cartão para compartilhar, com a fonte de cada dado. Parece um site de curiosidades e datas de aniversário." />`,
+          )
+        : withoutSiteUrl;
+      return html2
         .replaceAll("__BRAND_NAME__", BRAND.name)
         .replaceAll("__TAGLINE__", BRAND.tagline)
         .replaceAll("__SITE_URL__", BRAND.siteUrl);
@@ -27,12 +33,23 @@ function brandHtml(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), brandHtml()],
-  server: {
-    port: 5173,
-    // Em desenvolvimento, as chamadas /api vão para o Worker local (npm run dev inicia os dois).
-    proxy: { "/api": "http://localhost:8787" },
-  },
-  build: { outDir: "dist", sourcemap: false },
+/**
+ * Modo prévia (`vite build --mode preview`): a mesma interface, com o motor de dados rodando no navegador e sem servidor.
+ * Serve para ver e testar o site sem instalar nada. NUNCA é o que vai para produção (`npm run build` usa o modo normal).
+ */
+export default defineConfig(({ mode }) => {
+  const preview = mode === "preview";
+  return {
+    plugins: [react(), tailwindcss(), brandHtml(preview)],
+    // Caminhos relativos: a prévia é servida de uma pasta qualquer, não da raiz de um domínio.
+    base: preview ? "./" : "/",
+    // Constante substituída no build: no site normal, os trechos "if (__PREVIEW__)" são removidos do pacote.
+    define: { __PREVIEW__: JSON.stringify(preview) },
+    server: {
+      port: 5173,
+      // Em desenvolvimento, as chamadas /api vão para o Worker local (npm run dev inicia os dois).
+      proxy: { "/api": "http://localhost:8787" },
+    },
+    build: { outDir: preview ? "dist-preview" : "dist", sourcemap: false },
+  };
 });

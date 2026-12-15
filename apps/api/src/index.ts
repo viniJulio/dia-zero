@@ -216,7 +216,25 @@ app.get("/admin/stats", async (c) => {
       const viewed = sessionsBy.get(`${v}:view`) ?? 0;
       const clicked = sessionsBy.get(`${v}:plan_click`) ?? 0;
       const submitted = sessionsBy.get(`${v}:waitlist_submit`) ?? 0;
-      return [v, { sessionsViewed: viewed, sessionsClickedPlan: clicked, sessionsSubmitted: submitted, clickRate: ratio(clicked, viewed), submitRate: ratio(submitted, viewed) }];
+      const generated = sessionsBy.get(`${v}:day_generated`) ?? 0;
+      const lockedClicked = sessionsBy.get(`${v}:locked_click`) ?? 0;
+      const cardShared = sessionsBy.get(`${v}:card_shared`) ?? 0;
+      return [
+        v,
+        {
+          sessionsViewed: viewed,
+          sessionsClickedPlan: clicked,
+          sessionsSubmitted: submitted,
+          clickRate: ratio(clicked, viewed),
+          submitRate: ratio(submitted, viewed),
+          // Experiência gratuita: quem descobriu o próprio dia, quem tocou num capítulo trancado, quem compartilhou o cartão.
+          sessionsGeneratedDay: generated,
+          sessionsLockedClick: lockedClicked,
+          sessionsCardShared: cardShared,
+          generatedRate: ratio(generated, viewed),
+          lockedClickRateOfGenerated: ratio(lockedClicked, generated),
+        },
+      ];
     }),
   );
 

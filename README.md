@@ -1,7 +1,7 @@
 # Dia Zero *(nome provisório)*
 
 > **O primeiro dia da sua história, em dados.**
-> Informe data e cidade de nascimento e descubra a lua, o clima, o dólar, o salário mínimo e o Brasil do dia em que você nasceu — uma parte grátis, outra para guardar e presentear.
+> Informe data e cidade de nascimento e descubra a lua, o clima, o dólar, o salário mínimo e os números do dia em que você nasceu — uma parte grátis, outra para guardar e presentear.
 
 Produto inspirado em uma ideia existente, com implementação, conteúdo e identidade próprios e foco no mercado brasileiro (português, reais, Pix).
 
@@ -11,12 +11,12 @@ Produto inspirado em uma ideia existente, com implementação, conteúdo e ident
 |---|---|
 | **0 — Validação** (site de lista de espera + teste de preço) | ✅ **Pronta** — veja [docs/etapa-0.md](docs/etapa-0.md) |
 | **1 — Motor de dados** (lua, clima, economia, nomes, eventos) | ✅ **Pronta, com pendências de validação sua** — veja [docs/etapa-1.md](docs/etapa-1.md) |
-| 2 — Experiência gratuita (questionário e resultado) | ⏳ Próxima |
-| 3 — Cobrança (Pix/cartão, desbloqueio, PDF) | — |
+| **2 — Experiência gratuita** (formulário, resultado, cartão para compartilhar) | ✅ **Pronta para você testar** — veja [docs/etapa-2.md](docs/etapa-2.md) |
+| 3 — Cobrança (Pix/cartão, desbloqueio, PDF) | ⏳ Próxima (depende de decisões suas) |
 | 4 — Presente, painel admin, textos legais | — |
 | 5 — Beta fechado e lançamento | — |
 
-**O que existe hoje:** um site de pré-lançamento (lista de espera + teste de preço com duas variantes, sem vender nada) e uma API que **já calcula o "dia do nascimento"** (`POST /api/day`) a partir de fontes oficiais e abertas. **Ainda não existe** a tela onde a pessoa digita a data e vê o resultado (Etapa 2) nem a cobrança (Etapa 3): hoje o motor só é acessível pela API.
+**O que existe hoje:** o site com a **parte gratuita funcionando** (a pessoa informa data, hora opcional e cidade e vê lua, vida em números, dólar, salário mínimo e clima, cada um com fonte e rótulo de qualidade, mais um cartão para compartilhar), os capítulos pagos aparecendo **trancados**, e a lista de espera com teste de preço. **Ainda não existe** a cobrança (Etapa 3): o botão dos capítulos trancados leva à lista de espera, não a um pagamento.
 
 ## Como rodar no seu computador
 

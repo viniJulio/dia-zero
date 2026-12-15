@@ -22,7 +22,9 @@ Marque cada item antes de publicar. `npm run deploy` já **bloqueia** a publica�
 - [ ] **Ipeadata (IPEA):** confirmar a licença (indício de CC BY 2.5 BR) e citar as fontes originais (Ministério da Economia, Banco Central, IBGE).
 - [ ] **IBGE:** confirmar que mostrar posição/frequência de nome e guardar a tabela derivada é compatível com a licença (CC BY-ND 3.0 BR).
 - [ ] **Banco Central (ODbL):** manter a atribuição; não publicar o extrato inteiro como base aberta.
-- [ ] Exibir, em todo capítulo, a **fonte e o rótulo de qualidade** que a API já devolve (`sources`, `quality`, `notes`) — Etapa 2.
+- [x] Exibir, em todo capítulo, a **fonte e o rótulo de qualidade** que a API já devolve (`sources`, `quality`, `notes`) — feito na Etapa 2.
+- [ ] **Revisão jurídica da Política de Privacidade** atualizada na Etapa 2 (agora o servidor recebe data, cidade e hora para montar o dia; a NASA recebe data e coordenadas do centro da cidade). O texto afirma que nada disso é gravado: confirmar que a hospedagem (logs da Cloudflare, `observability`) realmente não registra o corpo dos pedidos antes de publicar.
+- [ ] Testar **leitor de tela** (VoiceOver/TalkBack) no formulário e na busca de cidade, e o contraste dos textos sobre o fundo escuro.
 - [ ] Combinar a **rotina de atualização mensal** dos dados (`refresh:econ`) e quem faz.
 - [ ] Medir o **CPU real** no Cloudflare depois do primeiro deploy (painel do Worker): a 1ª requisição de uma instância nova ficou perto do limite gratuito de 10 ms na medição local. Se passar, as saídas são o plano pago (US$ 5/mês) ou calcular a lua no navegador.
 

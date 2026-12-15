@@ -2,14 +2,16 @@ import { WAITLIST_CONSENT_TEXT, formatBRL, priceCentsFor, type PlanId, type Vari
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { PLAN_COPY } from "../content";
 import { joinWaitlist, track } from "../lib/api";
+import { Link } from "../lib/router";
 import { Icon } from "./Icon";
 
-type Status = "idle" | "sending" | "done" | "invalid" | "rate_limited" | "unavailable";
+type Status = "idle" | "sending" | "done" | "invalid" | "rate_limited" | "unavailable" | "preview";
 
 const ERRORS: Partial<Record<Status, string>> = {
   invalid: "Confira o e-mail digitado e tente de novo.",
   rate_limited: "Muitas tentativas seguidas. Espere um minuto e tente novamente.",
   unavailable: "Não conseguimos salvar agora. Tente novamente em instantes.",
+  preview: "Esta é uma prévia do site: o cadastro de e-mail só funciona no site publicado. Nada foi enviado nem guardado.",
 };
 
 interface Props {
@@ -144,9 +146,9 @@ export function WaitlistDialog({ open, plan, variant, onClose }: Props) {
               />
               <span>
                 {WAITLIST_CONSENT_TEXT}{" "}
-                <a href="/privacidade" className="font-semibold text-dawn-ink underline underline-offset-2">
+                <Link to="privacidade" className="font-semibold text-dawn-ink underline underline-offset-2">
                   Política de Privacidade
-                </a>
+                </Link>
               </span>
             </label>
 

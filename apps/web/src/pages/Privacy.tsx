@@ -26,11 +26,11 @@ export function Privacy() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-14">
       <h1 className="font-display text-4xl font-semibold tracking-tight text-night sm:text-5xl">Política de Privacidade</h1>
-      <p className="mt-3 text-sm text-ink-soft">Atualizada em 15 de dezembro de 2026</p>
+      <p className="mt-3 text-sm text-ink-soft">Atualizada em 16 de dezembro de 2026</p>
 
       <Section title="Quem somos">
         <p>
-          O {BRAND.name} é um projeto em fase de teste. Nesta etapa só oferecemos uma lista de espera: ainda não vendemos nada. O responsável pelos dados é{" "}
+          O {BRAND.name} é um projeto em fase de teste. Oferecemos a parte gratuita (descobrir o dia do nascimento) e uma lista de espera: ainda não vendemos nada. O responsável pelos dados é{" "}
           {BRAND.controllerName ? <strong>{BRAND.controllerName}</strong> : <strong>[responsável a definir antes do lançamento]</strong>}.
         </p>
       </Section>
@@ -54,6 +54,26 @@ export function Privacy() {
         <p>
           No seu navegador guardamos duas informações técnicas (armazenamento local, não cookies): a variante de valor de teste que você viu e o código aleatório
           diário. Se o seu navegador enviar o sinal “Não rastrear” ou “Global Privacy Control”, não registramos as métricas de uso.
+        </p>
+      </Section>
+
+      <Section title="Quando você descobre o seu dia">
+        <p>
+          Para montar a página, o nosso servidor recebe a <strong>data de nascimento</strong>, a <strong>cidade</strong> e, se você informar, a <strong>hora</strong>.
+          Esses dados servem só para fazer os cálculos naquele momento e <strong>não são gravados</strong>: não ficam no nosso banco de dados e não ficam na
+          URL. O servidor não registra o conteúdo do seu pedido.
+        </p>
+        <p>
+          O <strong>nome</strong> que você digita (opcional) <strong>não é enviado</strong>: ele só personaliza a tela e o cartão, no seu navegador. O cartão para
+          compartilhar também é desenhado no seu navegador.
+        </p>
+        <p>
+          Para o clima, nosso servidor consulta a NASA com a <strong>data</strong> e as <strong>coordenadas do centro da cidade</strong> (e não o seu endereço).
+          A NASA recebe o pedido do nosso servidor, sem o seu nome e sem o seu IP. Os capítulos completos, quando existirem, poderão consultar também o Wikidata,
+          apenas com a data.
+        </p>
+        <p>
+          Contamos, de forma anônima, quando alguém monta um dia, toca num capítulo trancado ou compartilha um cartão. Sem data, cidade ou nome.
         </p>
       </Section>
 

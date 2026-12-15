@@ -53,11 +53,40 @@ describe("buildDay: visitante sem compra", () => {
     for (const id of CHAPTER_IDS) {
       const c = d.capitulos[id];
       expect(c.tier).toBe(CHAPTER_TIER[id]);
-      if (CHAPTER_TIER[id] === "full") expect(c, id).toEqual({ id, tier: "full", status: "locked" });
+      if (CHAPTER_TIER[id] === "full") expect(c.status, id).toBe("locked");
       else expect(c.status, id).toBe("ok");
     }
     expect(d.municipio).toEqual({ id: SP, nome: "São Paulo", uf: "SP" });
     expect(d.fuso).toBe("America/Sao_Paulo");
+  });
+
+  it("capítulo selado avisa quando a data de nascimento já o exclui (não vende o que não vai aparecer)", async () => {
+    const { fetch } = fakeNet();
+    // 1990: nome existe (desde 1930), mas "R$ 100 de hoje" só desde jul/1994.
+    const d90 = ok(await buildDay(base, { fetch }));
+    expect(d90.capitulos.nome).toEqual({ id: "nome", tier: "full", status: "locked" });
+    expect(d90.capitulos.poder_de_compra).toMatchObject({ status: "locked", semDadosParaEstaData: expect.stringMatching(/julho de 1994/) });
+    // 1925: nenhum dos dois existe.
+    const d25 = ok(await buildDay({ ...base, nascimento: "1925-06-10" }, { fetch }));
+    expect(d25.capitulos.nome).toMatchObject({ status: "locked", semDadosParaEstaData: expect.stringMatching(/1930/) });
+    expect(d25.capitulos.poder_de_compra).toMatchObject({ status: "locked", semDadosParaEstaData: expect.any(String) });
+    // 2005: os dois existem.
+    const d05 = ok(await buildDay({ ...base, nascimento: "2005-06-10" }, { fetch }));
+    expect(d05.capitulos.poder_de_compra).toEqual({ id: "poder_de_compra", tier: "full", status: "locked" });
+    // O aviso não pode carregar conteúdo do capítulo.
+    expect(JSON.stringify(d25)).not.toMatch(/valemHoje|posicaoNaDecada/);
+  });
+
+  it("semFontesAoVivo (prévia no navegador): não chama a rede e explica o motivo nos capítulos ao vivo", async () => {
+    const { fetch, hosts } = fakeNet();
+    const d = ok(await buildDay({ ...base, semFontesAoVivo: true, incluirCompletos: true }, { fetch }));
+    expect(hosts).toEqual([]);
+    for (const id of ["clima", "evento", "mesmo_dia"] as const) {
+      expect(d.capitulos[id], id).toMatchObject({ status: "unavailable", retryable: false, reason: expect.stringMatching(/prévia/) });
+    }
+    // O que é calculado aqui continua funcionando normalmente.
+    expect(d.capitulos.lua.status).toBe("ok");
+    expect(d.capitulos.dolar.status).toBe("ok");
   });
 
   it("NÃO consulta o Wikidata nem calcula nada dos capítulos selados (não gasta fonte nem vaza conteúdo)", async () => {
