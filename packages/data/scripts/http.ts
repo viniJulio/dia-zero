@@ -8,7 +8,7 @@ export const DATA_DIR = resolve(HERE, "../src/data");
 
 // User-Agent genérico de propósito: não enviamos dados do projeto/usuário a serviços externos.
 // Antes de produção, defina um contato real para Wikimedia (veja docs/fontes-de-dados.md).
-const UA = "dia-zero-data-refresh/0.1";
+const UA = "data-refresh/0.1";
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
