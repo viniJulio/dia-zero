@@ -5,3 +5,9 @@
  * No site publicado este valor é sempre falso.
  */
 export const PREVIEW: boolean = __PREVIEW__;
+
+/**
+ * Versão de demonstração pública: os dados de contato e de responsável são EXEMPLOS e o cadastro de e-mail fica desligado
+ * (no servidor também: DEMO_MODE). Existe para mostrar o produto a outras pessoas antes de haver responsável legal definido.
+ */
+export const DEMO: boolean = __DEMO__;

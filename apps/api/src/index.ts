@@ -85,6 +85,8 @@ app.post("/events", bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json({ erro
 
 // Lista de espera + interesse em plano.
 app.post("/waitlist", bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json({ error: "payload_too_large" }, 413) }), async (c) => {
+  // Versão de demonstração: sem responsável real pelos dados, não coletamos e-mail de ninguém.
+  if (c.env.DEMO_MODE === "1") return c.json({ error: "demo_mode" }, 503);
   const blocked = await guard(c, "waitlist", 8, 60);
   if (blocked) return blocked;
 

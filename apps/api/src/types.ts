@@ -10,4 +10,9 @@ export interface Env {
    * Defina antes do lançamento; sem ele, usamos um identificador genérico.
    */
   WIKIMEDIA_UA?: string;
+  /**
+   * "1" = versão de demonstração (`npm run deploy:demo`): o cadastro na lista de espera fica DESLIGADO, porque a
+   * política de privacidade da demonstração não tem responsável real. Nunca defina isto no site de verdade.
+   */
+  DEMO_MODE?: string;
 }

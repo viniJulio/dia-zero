@@ -1,5 +1,6 @@
 import { BRAND } from "@diazero/shared";
 import type { ReactNode } from "react";
+import { DEMO } from "../lib/env";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -15,7 +16,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * É um ponto de partida e DEVE ser revisada por um advogado antes do lançamento público.
  */
 export function Privacy() {
-  const contact = BRAND.contactEmail ? (
+  // Demonstração: valores de EXEMPLO, claramente marcados (nunca um e-mail ou nome de pessoa real).
+  const contact = DEMO ? (
+    <strong>contato@example.com (e-mail de exemplo: não recebe mensagens)</strong>
+  ) : BRAND.contactEmail ? (
     <a className="font-semibold text-dawn-ink underline" href={`mailto:${BRAND.contactEmail}`}>
       {BRAND.contactEmail}
     </a>
@@ -31,7 +35,14 @@ export function Privacy() {
       <Section title="Quem somos">
         <p>
           O {BRAND.name} é um projeto em fase de teste. Oferecemos a parte gratuita (descobrir o dia do nascimento) e uma lista de espera: ainda não vendemos nada. O responsável pelos dados é{" "}
-          {BRAND.controllerName ? <strong>{BRAND.controllerName}</strong> : <strong>[responsável a definir antes do lançamento]</strong>}.
+          {DEMO ? (
+            <strong>Exemplo (versão de demonstração: ainda não há responsável definido)</strong>
+          ) : BRAND.controllerName ? (
+            <strong>{BRAND.controllerName}</strong>
+          ) : (
+            <strong>[responsável a definir antes do lançamento]</strong>
+          )}
+          .
         </p>
       </Section>
 

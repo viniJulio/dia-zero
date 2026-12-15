@@ -1,6 +1,6 @@
 import type { Day } from "@diazero/data";
 import type { EventName, PlanId, Variant } from "@diazero/shared";
-import { PREVIEW } from "./env";
+import { DEMO, PREVIEW } from "./env";
 import { getAttribution, getSessionId, trackingAllowed } from "./visitor";
 
 /** Registra um evento anônimo. Nunca atrapalha a navegação: falhas são ignoradas. */
@@ -17,7 +17,7 @@ export function track(name: EventName, variant: Variant, plan?: PlanId): void {
 
 export type WaitlistResult =
   | { ok: true }
-  | { ok: false; reason: "invalid" | "rate_limited" | "unavailable" | "preview" };
+  | { ok: false; reason: "invalid" | "rate_limited" | "unavailable" | "preview" | "demo" };
 
 export interface WaitlistPayload {
   email: string;
@@ -29,6 +29,7 @@ export interface WaitlistPayload {
 
 export async function joinWaitlist(input: WaitlistPayload): Promise<WaitlistResult> {
   if (PREVIEW) return { ok: false, reason: "preview" };
+  if (DEMO) return { ok: false, reason: "demo" };
   try {
     const res = await fetch("/api/waitlist", {
       method: "POST",

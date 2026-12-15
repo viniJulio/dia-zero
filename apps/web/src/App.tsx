@@ -4,6 +4,7 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { WaitlistDialog } from "./components/WaitlistDialog";
 import { track } from "./lib/api";
+import { DEMO } from "./lib/env";
 import { Link, useRota } from "./lib/router";
 import { getVariant } from "./lib/visitor";
 import { Descobrir } from "./pages/Descobrir";
@@ -42,6 +43,12 @@ export function App() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
         Pular para o conteúdo
       </a>
+      {DEMO && (
+        <p className="bg-sun/40 px-5 py-2 text-center text-sm font-medium text-night">
+          <strong>Versão de demonstração.</strong> Dados de contato e de responsável são exemplos, o cadastro de e-mail está desativado e o site não aparece em
+          buscadores.
+        </p>
+      )}
       <Header rota={rota} onJoin={() => openWaitlist()} />
       <div id="conteudo">
         {rota === "inicio" && <Home variant={variant} onJoin={openWaitlist} />}

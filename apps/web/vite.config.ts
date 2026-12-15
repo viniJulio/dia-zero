@@ -9,7 +9,7 @@ import { defineConfig, type Plugin } from "vite";
  * para o nome do produto ter uma única fonte. Sem siteUrl, as tags que dependem dele são removidas
  * (um og:image relativo não funciona em redes sociais).
  */
-function brandHtml(preview: boolean): Plugin {
+function brandHtml(preview: boolean, demo: boolean): Plugin {
   return {
     name: "brand-html",
     transformIndexHtml(html) {
@@ -25,7 +25,9 @@ function brandHtml(preview: boolean): Plugin {
             `</title>\n    <meta name="claude:search" content="Prévia navegável de um site brasileiro em que a pessoa informa data, hora e cidade de nascimento e vê, de graça, a fase da lua, o dólar, o salário mínimo, a vida em números e um cartão para compartilhar, com a fonte de cada dado. Parece um site de curiosidades e datas de aniversário." />`,
           )
         : withoutSiteUrl;
-      return html2
+      // Demonstração: fora dos buscadores (o endereço é só para quem recebeu o link).
+      const html3 = demo ? html2.replace("</title>", `</title>\n    <meta name="robots" content="noindex, nofollow" />`) : html2;
+      return html3
         .replaceAll("__BRAND_NAME__", BRAND.name)
         .replaceAll("__TAGLINE__", BRAND.tagline)
         .replaceAll("__SITE_URL__", BRAND.siteUrl);
@@ -39,12 +41,14 @@ function brandHtml(preview: boolean): Plugin {
  */
 export default defineConfig(({ mode }) => {
   const preview = mode === "preview";
+  // Versão de demonstração pública (npm run deploy:demo): dados legais de exemplo e lista de espera desligada.
+  const demo = process.env.DIA_ZERO_DEMO === "1";
   return {
-    plugins: [react(), tailwindcss(), brandHtml(preview)],
+    plugins: [react(), tailwindcss(), brandHtml(preview, demo)],
     // Caminhos relativos: a prévia é servida de uma pasta qualquer, não da raiz de um domínio.
     base: preview ? "./" : "/",
     // Constante substituída no build: no site normal, os trechos "if (__PREVIEW__)" são removidos do pacote.
-    define: { __PREVIEW__: JSON.stringify(preview) },
+    define: { __PREVIEW__: JSON.stringify(preview), __DEMO__: JSON.stringify(demo) },
     server: {
       port: 5173,
       // Em desenvolvimento, as chamadas /api vão para o Worker local (npm run dev inicia os dois).

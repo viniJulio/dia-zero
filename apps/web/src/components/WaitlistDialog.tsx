@@ -2,15 +2,17 @@ import { WAITLIST_CONSENT_TEXT, formatBRL, priceCentsFor, type PlanId, type Vari
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { PLAN_COPY } from "../content";
 import { joinWaitlist, track } from "../lib/api";
+import { DEMO } from "../lib/env";
 import { Link } from "../lib/router";
 import { Icon } from "./Icon";
 
-type Status = "idle" | "sending" | "done" | "invalid" | "rate_limited" | "unavailable" | "preview";
+type Status = "idle" | "sending" | "done" | "invalid" | "rate_limited" | "unavailable" | "preview" | "demo";
 
 const ERRORS: Partial<Record<Status, string>> = {
   invalid: "Confira o e-mail digitado e tente de novo.",
   rate_limited: "Muitas tentativas seguidas. Espere um minuto e tente novamente.",
   unavailable: "Não conseguimos salvar agora. Tente novamente em instantes.",
+  demo: "Esta é uma versão de demonstração: o cadastro de e-mail está desativado e nada é coletado.",
   preview: "Esta é uma prévia do site: o cadastro de e-mail só funciona no site publicado. Nada foi enviado nem guardado.",
 };
 
@@ -81,7 +83,20 @@ export function WaitlistDialog({ open, plan, variant, onClose }: Props) {
           <Icon name="close" />
         </button>
 
-        {status === "done" ? (
+        {DEMO ? (
+          <div className="py-4 text-center" role="status">
+            <h2 id={titleId} className="pr-6 font-display text-2xl font-semibold">
+              Cadastro desativado nesta demonstração
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              Esta é uma versão de demonstração do site: ainda não há responsável pelos dados definido, então <strong>não coletamos e-mails</strong>. Quando o
+              lançamento estiver próximo, o cadastro será aberto aqui.
+            </p>
+            <button type="button" onClick={onClose} className="mt-6 rounded-full bg-night px-6 py-3 font-semibold text-paper transition hover:bg-night-2">
+              Entendi
+            </button>
+          </div>
+        ) : status === "done" ? (
           <div className="py-4 text-center" role="status">
             <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-dawn/15 text-dawn-ink">
               <Icon name="check" className="size-7" />

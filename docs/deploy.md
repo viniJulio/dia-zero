@@ -2,11 +2,16 @@
 
 O site e a API rodam juntos num único Worker da Cloudflare, com o banco D1. Tudo cabe no plano gratuito: o pacote tem ~410 KiB compactado (limite: 3 MiB).
 
+## Duas formas de publicar
+
+- **Demonstração** (`npm run deploy:demo`): publica já, **sem** os dados legais reais. A página de privacidade mostra valores de **exemplo** (claramente marcados), o **cadastro de e-mail fica desligado** (no site e no servidor, `DEMO_MODE=1`), o site pede aos buscadores para **não indexar** e uma faixa no topo avisa que é demonstração. Serve para mostrar o produto a outras pessoas e validar. Não use para divulgar publicamente nem para coletar nada.
+- **Lançamento** (`npm run deploy`): exige `contactEmail`, `controllerName` e `siteUrl` reais em `packages/shared/src/brand.ts` e liga a lista de espera. A trava continua valendo.
+
 ## O que é preciso (uma vez)
 
 1. **Conta gratuita na Cloudflare** — https://dash.cloudflare.com/sign-up (não pede cartão).
 2. **Token de API**: no painel, *Manage Account → Account API Tokens → Create Token*, modelo **"Edit Cloudflare Workers"**. Depois de escolher o modelo, **adicione a permissão** *Account → D1 → Edit*. Em *Account Resources*, escolha a sua conta. Copie o token (aparece uma vez só).
-3. **Dados legais da página de privacidade** em `packages/shared/src/brand.ts`: `controllerName` (quem responde pelos dados) e `contactEmail` (e-mail público para pedidos de exclusão, LGPD). O deploy **recusa** publicar sem eles. O `siteUrl` é o endereço do site; no primeiro deploy é o endereço `*.workers.dev` que a Cloudflare dá.
+3. *(só para o lançamento)* **Dados legais da página de privacidade** em `packages/shared/src/brand.ts`: `controllerName` (quem responde pelos dados) e `contactEmail` (e-mail público para pedidos de exclusão, LGPD). O deploy **recusa** publicar sem eles. O `siteUrl` é o endereço do site; no primeiro deploy é o endereço `*.workers.dev` que a Cloudflare dá.
 
 ## Passo a passo (na sua máquina)
 
@@ -17,7 +22,9 @@ npx wrangler d1 create dia-zero                 # copie o database_id para apps/
 npm run db:migrate:remote                       # cria as tabelas no banco de produção
 printf '%s' "$(openssl rand -hex 32)" | npx wrangler secret put HASH_SALT   -c apps/api/wrangler.jsonc
 printf '%s' "$(openssl rand -hex 32)" | npx wrangler secret put ADMIN_TOKEN -c apps/api/wrangler.jsonc   # guarde este valor: abre o painel /api/admin
-npm run deploy                                  # confere a marca, constrói e publica
+npm run deploy:demo                             # demonstração (sem dados legais reais, sem coletar e-mail)
+# ou, no lançamento, com a marca preenchida:
+# npm run deploy                                # confere a marca, constrói e publica
 ```
 
 ## Depois de publicar (conferir)

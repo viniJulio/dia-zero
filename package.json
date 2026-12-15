@@ -19,6 +19,7 @@
     "db:migrate:local": "npm run db:migrate:local -w @diazero/api",
     "db:migrate:remote": "npm run db:migrate:remote -w @diazero/api",
     "smoke": "npm run smoke -w @diazero/api",
+    "deploy:demo": "DIA_ZERO_DEMO=1 npm run build -w @diazero/web && npm run deploy:demo -w @diazero/api",
     "deploy": "npm run check:launch -w @diazero/web && npm run build && npm run deploy -w @diazero/api"
   },
   "devDependencies": {
