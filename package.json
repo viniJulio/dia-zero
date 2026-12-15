@@ -14,8 +14,8 @@
   "scripts": {
     "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @diazero/api\" \"npm run dev -w @diazero/web\"",
     "build": "npm run build -w @diazero/web",
-    "typecheck": "npm run typecheck -w @diazero/shared && npm run typecheck -w @diazero/api && npm run typecheck -w @diazero/web",
-    "test": "npm run test -w @diazero/shared && npm run test -w @diazero/api",
+    "typecheck": "npm run typecheck -w @diazero/shared && npm run typecheck -w @diazero/data && npm run typecheck -w @diazero/api && npm run typecheck -w @diazero/web",
+    "test": "npm run test -w @diazero/shared && npm run test -w @diazero/data && npm run test -w @diazero/api",
     "db:migrate:local": "npm run db:migrate:local -w @diazero/api",
     "db:migrate:remote": "npm run db:migrate:remote -w @diazero/api",
     "smoke": "npm run smoke -w @diazero/api",
