@@ -39,27 +39,45 @@ export function isLeapYear(y: number): boolean {
   return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 }
 
+// Criado uma vez, na carga do módulo: carregar os dados de idioma do ICU custa ~10 ms.
+const DIA_DA_SEMANA = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
+
 /** Nome do dia da semana em português, para uma data de calendário. */
 export function weekdayPt(date: YMD): string {
-  return new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(date.y, date.m - 1, date.d, 12)),
-  );
+  return DIA_DA_SEMANA.format(new Date(Date.UTC(date.y, date.m - 1, date.d, 12)));
 }
 
 /* ---------- Fusos horários ---------- */
 
+// Criar um Intl.DateTimeFormat é caro (milissegundos); reaproveitamos um por fuso.
+const FORMATADORES = new Map<string, Intl.DateTimeFormat>();
+
+function formatadorDoFuso(tz: string): Intl.DateTimeFormat {
+  let f = FORMATADORES.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    });
+    FORMATADORES.set(tz, f);
+  }
+  return f;
+}
+
+/** Cria o formatador do fuso antecipadamente (chame na carga do módulo para tirar esse custo das requisições). */
+export function prepararFuso(tz: string): void {
+  formatadorDoFuso(tz);
+}
+
 /** Diferença (em minutos) entre o horário local em `tz` e UTC, no instante `utcMs`. */
 function tzOffsetMinutes(utcMs: number, tz: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  }).formatToParts(new Date(utcMs));
+  const parts = formatadorDoFuso(tz).formatToParts(new Date(utcMs));
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   const asUTC = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
   return Math.round((asUTC - Math.floor(utcMs / 1000) * 1000) / 60_000);

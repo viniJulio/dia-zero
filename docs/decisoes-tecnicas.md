@@ -18,6 +18,15 @@ Registro das escolhas e do motivo. **Mudar uma destas decisões exige conversa**
 | 12 | **Sem IA no MVP** | Custo, previsibilidade e risco de "alucinação". Entra só no pago (Fase 2), ancorada em dados. | IA em tudo. |
 | 13 | **Preços guardados em centavos (inteiros)** | Evita erros de ponto flutuante. | `number` decimal. |
 | 14 | **Marca ISOLADA em `brand.ts`** | Nome é provisório; trocar em um lugar só. O deploy recusa publicar sem contato/responsável/URL. | Nome espalhado pelo código. |
+| 15 | **Motor de dados em pacote próprio (`@diazero/data`)**, funções puras com `fetch` injetável | Testável sem internet (respostas gravadas) e reaproveitável no navegador depois. | Lógica dentro das rotas da API. |
+| 16 | **Dados que mudam pouco viram *snapshot* versionado** (dólar, salário, IPCA, nomes, municípios, efemérides) com script de atualização; só **clima** e **Wikidata por data exata** são consultados ao vivo | Site rápido, sem depender de terceiros nem de limites de uso, CPU mínima no Worker. | Chamar todas as fontes a cada visita. |
+| 17 | **Open-Meteo descartado** | O plano gratuito é só não comercial e o histórico é pago. NASA POWER cobre 1981+ (licença a confirmar). | Open-Meteo. |
+| 18 | **`POST /api/day`**, nunca `GET` | Nome e data de nascimento são dados pessoais: não podem ir para a URL (logs de acesso, histórico, cache). O nome digitado não é gravado nem devolvido. | `GET /api/day?nascimento=…`. |
+| 19 | **Capítulo selado não é nem calculado sem credencial** (resposta traz só `{status: "locked"}`) | Não gasta fonte externa e não há o que vazar no navegador. Até a Etapa 3, só o `ADMIN_TOKEN` libera (conferência interna). | Calcular tudo e esconder na tela. |
+| 20 | **"Indisponível com motivo" no lugar de número inventado**, e rótulo de qualidade em todo dado (oficial, calculado, estimado, colaborativo) | Regra do projeto: não simular. O usuário vê por que falta e de onde vem cada dado. | Preencher lacunas com aproximações silenciosas. |
+| 21 | **Valores na moeda da época + tabela de conversão validada** | O BCB e o Ipeadata misturam moedas (Cr$, Cz$, NCz$, CR$, R$). A tabela foi conferida contra valores oficiais do salário mínimo. Antes de mai/1970 não mostramos valor na moeda da época. | Mostrar o número cru ou converter sem validar. |
+| 22 | **Pessoas e eventos pelo Wikidata (CC0), por data exata**, com plano B de efemérides da Wikipédia rotulado como "outros anos" | Licença simples e consulta rápida. Sem plano B, quem nasceu depois de ~2005 ficaria sem o capítulo. | Só Wikipédia (CC BY-SA, lista cronológica). |
+| 23 | **Índice de municípios e formatadores de fuso criados ao carregar o módulo** | Tira ~20 ms de CPU da primeira requisição de cada instância (limite gratuito: 10 ms). | Montar sob demanda. |
 
 ## Segurança (resumo do que já existe)
 

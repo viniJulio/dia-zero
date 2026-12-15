@@ -98,6 +98,50 @@ if (!token) {
   check("CSV NÃO contém o e-mail do robô (honeypot)", !text.includes("bot+"));
 }
 
+console.log("O dia do nascimento");
+{
+  const SP = 3550308;
+  const dia = (body, headers = {}) =>
+    fetch(`${BASE}/api/day`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+  const pedido = { nome: "Zuleide Xablau", nascimento: "1990-01-15", municipioId: SP };
+
+  const m = await fetch(`${BASE}/api/municipios?q=${encodeURIComponent("sao paulo")}`);
+  const mj = await m.json();
+  check("busca de município = 200 e acha São Paulo/SP", m.status === 200 && mj.resultados?.[0]?.nome === "São Paulo" && mj.resultados[0].uf === "SP" && mj.resultados[0].id === SP);
+  check("busca NÃO expõe coordenadas", !JSON.stringify(mj).includes("latitude"));
+  check("busca curta demais = lista vazia", (await (await fetch(`${BASE}/api/municipios?q=a`)).json()).resultados.length === 0);
+
+  const r = await dia(pedido);
+  const d = await r.json();
+  check("POST /api/day = 200", r.status === 200, `veio ${r.status}`);
+  check("sem cache", r.headers.get("cache-control") === "no-store");
+  check("lua pronta (cálculo local)", d.capitulos?.lua?.status === "ok");
+  check("dólar de 15/01/1990 pronto (snapshot)", d.capitulos?.dolar?.status === "ok");
+  check("clima: pronto ou indisponível com motivo (depende da rede)", ["ok", "unavailable"].includes(d.capitulos?.clima?.status));
+  check("capítulo selado só avisa que existe", JSON.stringify(d.capitulos?.nome) === JSON.stringify({ id: "nome", tier: "full", status: "locked" }));
+  check("nenhum conteúdo selado vaza na resposta", !/posicaoNaDecada|longitudeEcliptica|valemHoje|noMundo/.test(JSON.stringify(d)));
+  check("o nome digitado NÃO é devolvido", !JSON.stringify(d).includes("Zuleide") && !JSON.stringify(d).includes("Xablau"));
+
+  check("credencial errada = 401 (não rebaixa em silêncio)", (await dia(pedido, { authorization: "Bearer errado-errado-errado-1234" })).status === 401);
+  if (token) {
+    const full = await (await dia({ ...pedido, nome: "Maria Silva" }, { authorization: `Bearer ${token}` })).json();
+    check("com ADMIN_TOKEN: nome calculado (Maria = nº 1 dos anos 1990)", full.capitulos?.nome?.data?.posicaoNaDecada === 1);
+    check("com ADMIN_TOKEN: mapa do céu calculado", full.capitulos?.ceu?.status === "ok");
+  }
+
+  const invalido = async (patch, esperado) => {
+    const x = await dia({ ...pedido, ...patch });
+    const j = await x.json().catch(() => ({}));
+    return x.status === 400 && j.error === esperado;
+  };
+  check("data impossível = 400 data_invalida", await invalido({ nascimento: "2023-02-30" }, "data_invalida"));
+  check("data no futuro = 400 data_no_futuro", await invalido({ nascimento: "2999-01-01" }, "data_no_futuro"));
+  check("município inexistente = 400 municipio_desconhecido", await invalido({ municipioId: 1234567 }, "municipio_desconhecido"));
+  check("hora inválida = 400", (await dia({ ...pedido, hora: "25:99" })).status === 400);
+  check("corpo que não é JSON = 400", (await fetch(`${BASE}/api/day`, { method: "POST", headers: { "content-type": "application/json" }, body: "lixo" })).status === 400);
+  check("GET /api/day não existe (dados pessoais nunca na URL)", (await fetch(`${BASE}/api/day?nascimento=1990-01-15&municipioId=${SP}`)).status === 404);
+}
+
 console.log("Limite de requisições");
 {
   let got429 = false;

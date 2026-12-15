@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { parseISODate } from "./dates";
 import type { FetchLike } from "./net";
+import efemeridesSnap from "./data/efemerides.json";
+import { efemerides, type EfemeridesSnapshot } from "./efemerides";
 import { clima, resumoDaChuva } from "./weather";
 import { _internal, evento, mesmoDia, parseItems } from "./wikidata";
 
@@ -259,7 +261,7 @@ describe("mesmoDia (nascidos na mesma data)", () => {
     expect(c.status).toBe("unavailable");
     if (c.status === "unavailable") {
       expect(c.retryable).toBe(false);
-      expect(c.reason).toMatch(/exatamente nesta data/);
+      expect(c.reason).toMatch(/aniversário neste dia/);
     }
   });
 
@@ -292,6 +294,179 @@ describe("evento", () => {
   it("sem evento notável na data: indisponível com explicação honesta", async () => {
     const c = await evento(D("1969-07-20"), { fetch: routed({}) });
     expect(c.status).toBe("unavailable");
-    if (c.status === "unavailable") expect(c.reason).toMatch(/nada foi catalogado/);
+    if (c.status === "unavailable") expect(c.reason).toMatch(/evento de grande repercussão/);
+  });
+});
+
+/* ---------- Plano B: mesmo dia e mês em outros anos (snapshot local, sem rede) ---------- */
+
+describe("efemerides (leitura do snapshot)", () => {
+  const snap: EfemeridesSnapshot = {
+    dias: {
+      "05-20": {
+        births: {
+          br: [["Q12", "Craque Brasileiro", "futebolista brasileiro", 40, 1975]],
+          mundo: [
+            ["Q11", "Cantora Famosa", "cantora norte-americana", 80, 1948],
+            ["Q10", "Fulano Novo", "futebolista", 12, 2004],
+          ],
+        },
+        events: { br: [], mundo: [["Q20", "Evento Qualquer", null, 30, 1989]] },
+      },
+    },
+  };
+
+  it("devolve Brasil e mundo na ordem do snapshot, respeitando os limites, com link da Wikipédia e ano", () => {
+    const r = efemerides("births", D("2012-05-20"), { brasil: 3, mundo: 1 }, snap);
+    expect(r.noBrasil.map((i) => [i.nome, i.ano])).toEqual([["Craque Brasileiro", 1975]]);
+    expect(r.noMundo.map((i) => i.nome)).toEqual(["Cantora Famosa"]); // limite 1
+    expect(r.noMundo[0]?.url).toBe("https://pt.wikipedia.org/wiki/Cantora_Famosa");
+    expect(r.noMundo[0]?.idiomas).toBe(80);
+  });
+
+  it("o ano do nascimento é irrelevante; só dia e mês contam (inclusive 29/02)", () => {
+    expect(efemerides("births", D("1990-05-20"), { brasil: 5, mundo: 5 }, snap).noMundo).toHaveLength(2);
+    expect(efemerides("births", D("2020-02-29"), { brasil: 5, mundo: 5 }, snap)).toEqual({ noBrasil: [], noMundo: [] });
+  });
+
+  it("evento: o nome é a frase do acontecimento, e o link vem da página linkada", () => {
+    const s3: EfemeridesSnapshot = {
+      dias: { "01-01": { births: { br: [], mundo: [] }, events: { br: [], mundo: [["Q224", "Croácia", null, 358, 2023, "Croácia adota o euro como moeda oficial."]] } } },
+    };
+    const item = efemerides("events", D("2000-01-01"), { brasil: 1, mundo: 1 }, s3).noMundo[0];
+    expect(item?.nome).toBe("Croácia adota o euro como moeda oficial.");
+    expect(item?.url).toBe("https://pt.wikipedia.org/wiki/Cro%C3%A1cia");
+    expect(item?.ano).toBe(2023);
+  });
+
+  it("título com caracteres especiais vira link seguro", () => {
+    const s2: EfemeridesSnapshot = { dias: { "01-02": { births: { br: [], mundo: [["Q1", "AC/DC (banda) & cia?", null, 50, 1973]] }, events: { br: [], mundo: [] } } } };
+    const url = efemerides("births", D("2000-01-02"), { brasil: 1, mundo: 1 }, s2).noMundo[0]?.url ?? "";
+    expect(url).toBe("https://pt.wikipedia.org/wiki/AC%2FDC_(banda)_%26_cia%3F");
+  });
+});
+
+describe("snapshot real de efemérides (protege contra arquivo quebrado)", () => {
+  const raw = efemeridesSnap as unknown as EfemeridesSnapshot & { diasCobertos?: number };
+  const dias = raw.dias;
+  const chaves = Object.keys(dias);
+
+  it("o número declarado de dias cobertos confere com o conteúdo, e as chaves são dias válidos do ano", () => {
+    if (chaves.length > 0) expect(raw.diasCobertos).toBe(chaves.length);
+    for (const k of chaves) {
+      expect(k).toMatch(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+      const [mm, dd] = k.split("-").map(Number) as [number, number];
+      expect(dd).toBeLessThanOrEqual(new Date(Date.UTC(2024, mm, 0)).getUTCDate());
+    }
+  });
+
+  it("nos dias cobertos, quase todos têm nascidos famosos e algum evento", () => {
+    if (chaves.length === 0) return;
+    const comNascidos = chaves.filter((k) => (dias[k]?.births.mundo.length ?? 0) > 0).length;
+    const comEventos = chaves.filter((k) => (dias[k]?.events.mundo.length ?? 0) + (dias[k]?.events.br.length ?? 0) > 0).length;
+    expect(comNascidos / chaves.length).toBeGreaterThan(0.9);
+    expect(comEventos / chaves.length).toBeGreaterThan(0.9);
+  });
+
+  it("linhas bem formadas: QID válido, título, idiomas > 0, ano plausível, ordem decrescente de alcance", () => {
+    for (const k of chaves) {
+      for (const tipo of ["births", "events"] as const) {
+        for (const lista of [dias[k]?.[tipo].br ?? [], dias[k]?.[tipo].mundo ?? []]) {
+          let anterior = Infinity;
+          for (const linha of lista) {
+            const [id, titulo, , idiomas, ano] = linha;
+            expect([5, 6]).toContain(linha.length);
+            expect(id, k).toMatch(/^Q[1-9]\d*$/);
+            expect(titulo.length, k).toBeGreaterThan(0);
+            expect(idiomas, k).toBeGreaterThan(0);
+            expect(idiomas, k).toBeLessThanOrEqual(anterior);
+            expect(ano, k).toBeLessThanOrEqual(2026);
+            anterior = idiomas;
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("plano B integrado (mesmo dia / evento)", () => {
+  const semData = { fetch: routed({}) }; // Wikidata sem resultado na data exata
+  const SNAP: EfemeridesSnapshot = {
+    dias: {
+      "05-20": {
+        births: { br: [["Q12", "Craque Brasileiro", "futebolista brasileiro", 40, 1975]], mundo: [["Q11", "Cantora Famosa", "cantora", 80, 1948]] },
+        events: { br: [], mundo: [["Q20", "Evento Qualquer", null, 30, 1989]] },
+      },
+    },
+  };
+
+  it("criança: sem ninguém na data exata, mostra o mesmo dia e mês em outros anos, rotulado", async () => {
+    const c = await mesmoDia(D("2012-05-20"), semData, SNAP);
+    expect(c.status).toBe("ok");
+    if (c.status !== "ok") return;
+    expect(c.data.modo).toBe("mesmo_dia_do_ano");
+    expect(c.data.noMundo.length + c.data.noBrasil.length).toBeGreaterThan(0);
+    for (const i of [...c.data.noMundo, ...c.data.noBrasil]) expect(typeof i.ano).toBe("number");
+    expect(c.sources.map((x) => x.name).join(" ")).toMatch(/Wikipédia/);
+    expect(c.sources.find((x) => x.name.includes("Wikipédia"))?.license).toMatch(/CC BY-SA/);
+    expect(c.notes.join(" ")).toMatch(/Ninguém com verbete nasceu exatamente nesta data/);
+  });
+
+  it("evento: mesmo dia e mês, rotulado", async () => {
+    const c = await evento(D("2012-05-20"), semData, SNAP);
+    expect(c.status).toBe("ok");
+    if (c.status === "ok") {
+      expect(c.data.modo).toBe("mesmo_dia_do_ano");
+      expect(c.notes.join(" ")).toMatch(/mesmo dia e mês, em outros anos/);
+    }
+  });
+
+  it("não faz NENHUMA chamada de rede para a Wikipédia (só consulta o Wikidata pela data exata)", async () => {
+    const hosts: string[] = [];
+    const fetch: FetchLike = (url) => {
+      hosts.push(new URL(url).host);
+      return json(sparql());
+    };
+    await mesmoDia(D("2012-05-20"), { fetch }, SNAP);
+    await evento(D("2012-05-20"), { fetch }, SNAP);
+    expect(new Set(hosts)).toEqual(new Set(["query.wikidata.org"]));
+  });
+
+  it("se a data exata tem resultado, usa a data exata (modo mesma_data)", async () => {
+    const c = await mesmoDia(D("1990-01-15"), { fetch: () => json(sparql(binding("Q1", "Chris Warren Jr.", 21))) });
+    expect(c.status).toBe("ok");
+    if (c.status === "ok") expect(c.data.modo).toBe("mesma_data");
+  });
+
+  it("Wikidata fora do ar NÃO aciona o plano B (mostraria como 'sem resultado' algo que talvez exista)", async () => {
+    const c = await mesmoDia(D("2012-05-20"), { fetch: routed({ brazilFails: true, worldFails: true }) }, SNAP);
+    expect(c.status).toBe("unavailable");
+    if (c.status === "unavailable") expect(c.retryable).toBe(true);
+  });
+
+  it("dia que não está no snapshot: indisponível, sem inventar (não retentável)", async () => {
+    const c = await mesmoDia(D("2012-07-07"), semData, SNAP);
+    expect(c.status).toBe("unavailable");
+    if (c.status === "unavailable") expect(c.retryable).toBe(false);
+  });
+});
+
+describe("filtros de ruído nos eventos", () => {
+  it("páginas de data, anos e décadas não entram como evento", () => {
+    const itens = parseItems(
+      sparql(
+        binding("Q1", "20 de maio de 2012", 23),
+        binding("Q2", "1º de janeiro de 2000", 30),
+        binding("Q3", "2012", 80),
+        binding("Q4", "Eclipse solar de 20 de maio de 2012", 22),
+        binding("Q5", "década de 2010", 90),
+      ),
+    );
+    expect(itens.map((i) => i.nome)).toEqual(["Eclipse solar de 20 de maio de 2012"]);
+  });
+
+  it("consulta de eventos exclui séries, filmes, álbuns e jogos", () => {
+    const q = _internal.eventQuery(D("2012-05-20"), { brazil: false, minSitelinks: 10, limit: 4 });
+    for (const classe of ["wd:Q5398426", "wd:Q11424", "wd:Q482994", "wd:Q7889"]) expect(q).toContain(classe);
   });
 });

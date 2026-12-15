@@ -10,13 +10,13 @@ Produto inspirado em uma ideia existente, com implementação, conteúdo e ident
 | Etapa | Status |
 |---|---|
 | **0 — Validação** (site de lista de espera + teste de preço) | ✅ **Pronta** — veja [docs/etapa-0.md](docs/etapa-0.md) |
-| 1 — Motor de dados (lua, clima, economia, nomes, eventos) | ⏳ Próxima |
-| 2 — Experiência gratuita (questionário e resultado) | — |
+| **1 — Motor de dados** (lua, clima, economia, nomes, eventos) | ✅ **Pronta, com pendências de validação sua** — veja [docs/etapa-1.md](docs/etapa-1.md) |
+| 2 — Experiência gratuita (questionário e resultado) | ⏳ Próxima |
 | 3 — Cobrança (Pix/cartão, desbloqueio, PDF) | — |
 | 4 — Presente, painel admin, textos legais | — |
 | 5 — Beta fechado e lançamento | — |
 
-**O que existe hoje:** um site de pré-lançamento (lista de espera + teste de preço com duas variantes, sem vender nada) e uma API mínima. **Ainda não existe** o cálculo do "dia do nascimento": isso é a Etapa 1.
+**O que existe hoje:** um site de pré-lançamento (lista de espera + teste de preço com duas variantes, sem vender nada) e uma API que **já calcula o "dia do nascimento"** (`POST /api/day`) a partir de fontes oficiais e abertas. **Ainda não existe** a tela onde a pessoa digita a data e vê o resultado (Etapa 2) nem a cobrança (Etapa 3): hoje o motor só é acessível pela API.
 
 ## Como rodar no seu computador
 
@@ -36,9 +36,9 @@ Abra **http://localhost:5173**. Dica: `?v=a` ou `?v=b` na URL força a variante 
 
 ```bash
 npm run typecheck     # confere os tipos (TypeScript) em todo o projeto
-npm test              # testes unitários (validação, preços, CSV, hash)
+npm test              # testes unitários: validação, preços, CSV, hash e o motor de dados (~130 testes, sem internet)
 npm run dev           # (em outro terminal, deixe rodando)
-npm run smoke         # teste de fumaça da API: ~24 verificações de ponta a ponta
+npm run smoke         # teste de fumaça da API: ~43 verificações de ponta a ponta
 npm run build         # gera o site de produção em apps/web/dist
 ```
 
@@ -56,6 +56,32 @@ curl -H "Authorization: Bearer SEU_TOKEN" http://localhost:8787/api/admin/stats
 curl -H "Authorization: Bearer SEU_TOKEN" -o lista.csv http://localhost:8787/api/admin/waitlist.csv
 ```
 
+## Experimentando o motor de dados (Etapa 1)
+
+Com `npm run dev` rodando, em outro terminal:
+
+```bash
+# 1) achar o código do município (busca sem acento)
+curl "http://localhost:8787/api/municipios?q=campinas"
+
+# 2) montar o dia (use o "id" do passo 1). É POST de propósito: dados pessoais não vão na URL.
+curl -X POST http://localhost:8787/api/day -H "content-type: application/json" \
+  -d '{"nome":"Maria","nascimento":"1990-01-15","hora":"08:30","municipioId":3509502}'
+```
+
+Sem credencial, os capítulos **selados** (nome, poder de compra, evento, mesmo dia, céu) voltam só como `"status": "locked"`: nem são calculados. Para conferir o conteúdo completo, envie `-H "authorization: Bearer SEU_ADMIN_TOKEN"` (o do `apps/api/.dev.vars`).
+
+Ferramentas do pacote `packages/data`:
+
+```bash
+npm run live-check -w @diazero/data   # confere as fontes AO VIVO (clima NASA, Wikidata)
+npm run coverage   -w @diazero/data   # relatório de cobertura por década -> docs/cobertura.md
+npm run bench      -w @diazero/data   # custo aproximado de CPU (limite gratuito: 10 ms por requisição)
+npm run refresh:econ -w @diazero/data # atualiza dólar, salário mínimo e IPCA (todo mês)
+```
+
+Atrás de proxy (ambientes em nuvem), prefixe com `NODE_USE_ENV_PROXY=1`. Mais comandos de atualização em [docs/fontes-de-dados.md](docs/fontes-de-dados.md#como-atualizar-os-snapshots).
+
 ## Estrutura
 
 ```
@@ -64,6 +90,8 @@ apps/
   api/        API (Hono em Cloudflare Workers) + banco D1 (SQLite) + migrations.
 packages/
   shared/     Fonte única de: marca, planos/preços, validação de dados, nomes de eventos.
+  data/       Motor de dados do "dia do nascimento": astronomia, economia, nomes, clima, pessoas e eventos.
+              Funções puras e testáveis; dados que mudam pouco ficam em src/data/*.json (snapshots).
 docs/         Produto, decisões técnicas, fontes de dados, checklists.
 ```
 
@@ -76,6 +104,8 @@ Onde mudar o quê:
 | Textos do site (capítulos, planos, perguntas) | `apps/web/src/content.ts` |
 | Página inicial / política de privacidade | `apps/web/src/pages/` |
 | Rotas da API | `apps/api/src/index.ts` |
+| Regras de cobertura e textos "indisponível" de cada capítulo | `packages/data/src/` (um arquivo por assunto) |
+| Fontes, licenças e crédito exibidos | `SOURCES` em `packages/data/src/chapter.ts` |
 | Tabelas do banco | `apps/api/migrations/` (crie um arquivo novo; nunca edite um já aplicado) |
 
 ## Publicar (Cloudflare — plano gratuito)
@@ -98,6 +128,8 @@ Por que Cloudflare e não Vercel: o plano gratuito da Vercel (Hobby) é restrito
 
 - [docs/produto.md](docs/produto.md) — diagnóstico da ideia original, conceito, funcionalidades, monetização.
 - [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) — por que cada tecnologia foi escolhida.
-- [docs/fontes-de-dados.md](docs/fontes-de-dados.md) — fontes candidatas e situação de licença (a validar na Etapa 1).
+- [docs/fontes-de-dados.md](docs/fontes-de-dados.md) — fontes escolhidas, armadilhas encontradas, licenças pendentes e como atualizar os dados.
+- [docs/cobertura.md](docs/cobertura.md) — para quantas pessoas, em cada década, cada capítulo mostra algo (gerado por script).
+- [docs/etapa-1.md](docs/etapa-1.md) — o que foi entregue no motor de dados, como validar, riscos e próximos passos.
 - [docs/etapa-0.md](docs/etapa-0.md) — o que foi entregue, como validar, próximos passos.
 - [docs/checklist-pre-lancamento.md](docs/checklist-pre-lancamento.md) — o que falta antes de publicar.

@@ -11,16 +11,16 @@ export interface Chapter {
 
 export const FREE_CHAPTERS: Chapter[] = [
   { icon: "moon", title: "A lua do seu dia", text: "Fase e posição da Lua, calculadas com astronomia: exatas para qualquer data." },
-  { icon: "cloud", title: "O clima, estimado", text: "Temperatura e chuva de onde você nasceu. Em datas antigas é estimativa por modelo — e avisamos." },
-  { icon: "dollar", title: "Dólar e salário mínimo", text: "Quanto valiam naquele dia, com a fonte oficial ao lado." },
+  { icon: "cloud", title: "O clima, estimado", text: "Temperatura e chuva de onde você nasceu, para quem nasceu de 1981 em diante. É estimativa de satélite e modelo — e avisamos." },
+  { icon: "dollar", title: "Dólar e salário mínimo", text: "Quanto valiam na sua época, com a fonte oficial ao lado. O dólar a partir de 1970 e o salário mínimo a partir de 1940." },
   { icon: "hourglass", title: "Sua vida em números", text: "Dias vividos, voltas da Terra ao redor do Sol e quanto falta para o próximo aniversário." },
 ];
 
 export const FULL_CHAPTERS: Chapter[] = [
   { icon: "letter", title: "Seu nome na sua década", text: "Quão comum era o seu nome entre quem nasceu na mesma década que você." },
-  { icon: "trend", title: "Seus R$ 100 de hoje", text: "Quanto R$ 100 do seu dia valem hoje, corrigidos pela inflação." },
+  { icon: "trend", title: "Seus R$ 100 de hoje", text: "Quanto R$ 100 do mês em que você nasceu valem hoje, corrigidos pela inflação. Para quem nasceu a partir de julho de 1994, o Plano Real." },
   { icon: "globe", title: "O Brasil e o mundo naquele dia", text: "Os fatos que marcaram a sua data e o seu ano." },
-  { icon: "users", title: "Quem nasceu no mesmo dia", text: "Pessoas conhecidas que fazem aniversário junto com você." },
+  { icon: "users", title: "Quem nasceu no mesmo dia", text: "Pessoas conhecidas que nasceram na mesma data que você. Se não houver, as que fazem aniversário no mesmo dia, em outros anos." },
   { icon: "star", title: "O mapa do céu", text: "Onde estavam a Lua e os planetas. Astronomia, não horóscopo." },
   { icon: "file", title: "Certificado e sua história", text: "Um PDF bonito para imprimir e um texto contando o seu dia." },
 ];
@@ -74,6 +74,10 @@ export const FAQ: { q: string; a: string }[] = [
   {
     q: "Funciona para qualquer lugar do mundo?",
     a: "Vamos começar pelo Brasil, com dados brasileiros. Outros países podem vir depois.",
+  },
+  {
+    q: "Funciona para qualquer data de nascimento?",
+    a: "A lua, o dia da semana e a sua vida em números funcionam para qualquer data a partir de 1900. Os outros capítulos dependem de dados que só existem em certos períodos: salário mínimo desde 1940, nomes desde 1930, dólar desde 1970, clima desde 1981 e \"R$ 100 de hoje\" desde julho de 1994. Quando um capítulo não existe para a sua data, dizemos isso em vez de inventar.",
   },
   {
     q: "Os dados são exatos?",

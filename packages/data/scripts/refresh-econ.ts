@@ -21,6 +21,10 @@ const GENERATED = new Date().toISOString().slice(0, 10);
 
 const ddmmyyyyToIso = (s: string) => `${s.slice(6, 10)}-${s.slice(3, 5)}-${s.slice(0, 2)}`;
 
+/** Meses em que a moeda mudou no meio do mês: a média diária do BCB mistura duas moedas, então não serve para comparar. */
+const MESES_DE_TROCA = new Set(["1986-02", "1989-01", "1990-03"]);
+const ERA_POR_MES = (ym: string) => (ym < "1986-03" ? 2.75e12 : ym < "1989-02" ? 2.75e9 : ym < "1993-08" ? 2.75e6 : ym < "1994-07" ? 2750 : 1);
+
 async function dolar() {
   // A API do BCB limita consultas diárias a janelas de 10 anos.
   const startYear = 1984;
@@ -46,6 +50,25 @@ async function dolar() {
   const sorted = Object.fromEntries(dates.map((d) => [d, valores[d]]));
   if (dates[0] !== "1984-11-28") throw new Error(`primeira data inesperada: ${dates[0]}`);
   if (dates.length < 9000) throw new Error(`poucos pontos do dólar: ${dates.length}`);
+  // Média mensal do Ipeadata (Bacen/Boletim): preenche 05/1970–11/1984, antes da série diária do BCB.
+  const ipeaMensal = await ipea("BM12_ERV12");
+  // Validação: onde as duas fontes se sobrepõem (1985 em diante), a média mensal tem de bater com a média diária do BCB.
+  const porMes: Record<string, number[]> = {};
+  for (const d of dates) (porMes[d.slice(0, 7)] ??= []).push(valores[d] as number);
+  const diffs: number[] = [];
+  for (const [ym, vs] of Object.entries(porMes)) {
+    const ref = ipeaMensal[ym];
+    if (ref === undefined || MESES_DE_TROCA.has(ym) || ym < "1985-01") continue;
+    const bcb = vs.reduce((a, b) => a + b, 0) / vs.length / ERA_POR_MES(ym);
+    diffs.push(Math.abs(ref - bcb) / bcb);
+  }
+  const maiorDiferenca = Math.max(...diffs);
+  if (diffs.length < 400 || maiorDiferenca > 0.02) {
+    throw new Error(`Ipeadata mensal não bate com o BCB: ${diffs.length} meses, maior diferença ${(maiorDiferenca * 100).toFixed(2)}%`);
+  }
+  console.log(`validação Ipeadata × BCB: ${diffs.length} meses, maior diferença ${(maiorDiferenca * 100).toFixed(2)}%`);
+  const mediaMensal = Object.fromEntries(Object.entries(ipeaMensal).filter(([ym]) => ym >= "1970-05" && ym <= "1984-11"));
+
   writeSnapshot("dolar.json", {
     fonte: "bcbDolar",
     serie: "SGS 1 — Taxa de câmbio livre, dólar americano (venda), diário",
@@ -53,6 +76,10 @@ async function dolar() {
     primeiraData: dates[0],
     ultimaData: dates[dates.length - 1],
     observacao: "Valores na MOEDA DA ÉPOCA (não convertidos). Use currency.ts para converter.",
+    mediaMensalFonte: "ipeaCambio",
+    mediaMensalSerie: "BM12_ERV12 (R$/US$ comercial, venda, média; Bacen/Boletim). Valores já convertidos para R$ (divida pela tabela de moedas).",
+    mediaMensalValidacao: { mesesComparados: diffs.length, maiorDiferencaRelativa: Math.round(maiorDiferenca * 10000) / 10000 },
+    mediaMensal,
     valores: sorted,
   });
   console.log(`dólar: ${dates.length} pontos, ${dates[0]} → ${dates[dates.length - 1]}`);

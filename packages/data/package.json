@@ -15,7 +15,9 @@
     "refresh:nomes": "tsx scripts/refresh-nomes.ts",
     "refresh:municipios": "tsx scripts/refresh-municipios.ts",
     "live-check": "tsx scripts/live-check.ts",
-    "coverage": "tsx scripts/coverage.ts"
+    "coverage": "tsx scripts/coverage.ts",
+    "refresh:efemerides": "tsx scripts/refresh-efemerides.ts",
+    "bench": "tsx scripts/bench-cpu.ts"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19"

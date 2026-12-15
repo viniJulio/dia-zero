@@ -14,6 +14,18 @@ Marque cada item antes de publicar. `npm run deploy` já **bloqueia** a publica�
 - [ ] Revisão da **Política de Privacidade** por advogado (o texto atual é um ponto de partida em linguagem simples).
 - [ ] Conversar com **contador** sobre CNPJ/MEI antes da primeira cobrança.
 
+## Dados e licenças (Etapa 1)
+
+- [ ] **Definir o contato do app para a Wikimedia** e configurar `WIKIMEDIA_UA` no Worker (`wrangler secret put WIKIMEDIA_UA` ou variável) e ao rodar `refresh:efemerides`. Ex.: `NomeDoApp/1.0 (https://seu-site ou contato@seu-dominio)`.
+- [ ] Concluir o snapshot de efemérides (`npm run refresh:efemerides`, retomável) e conferir `diasCobertos` = 366.
+- [ ] **NASA POWER:** pedir confirmação de uso comercial a larc-power-project@mail.nasa.gov (guardar a resposta) e manter o crédito na tela.
+- [ ] **Ipeadata (IPEA):** confirmar a licença (indício de CC BY 2.5 BR) e citar as fontes originais (Ministério da Economia, Banco Central, IBGE).
+- [ ] **IBGE:** confirmar que mostrar posição/frequência de nome e guardar a tabela derivada é compatível com a licença (CC BY-ND 3.0 BR).
+- [ ] **Banco Central (ODbL):** manter a atribuição; não publicar o extrato inteiro como base aberta.
+- [ ] Exibir, em todo capítulo, a **fonte e o rótulo de qualidade** que a API já devolve (`sources`, `quality`, `notes`) — Etapa 2.
+- [ ] Combinar a **rotina de atualização mensal** dos dados (`refresh:econ`) e quem faz.
+- [ ] Medir o **CPU real** no Cloudflare depois do primeiro deploy (painel do Worker): a 1ª requisição de uma instância nova ficou perto do limite gratuito de 10 ms na medição local. Se passar, as saídas são o plano pago (US$ 5/mês) ou calcular a lua no navegador.
+
 ## Infraestrutura
 
 - [ ] Conta Cloudflare criada; `wrangler d1 create dia-zero` e `database_id` colado em `apps/api/wrangler.jsonc`.

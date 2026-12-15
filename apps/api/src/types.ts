@@ -5,4 +5,9 @@ export interface Env {
   ADMIN_TOKEN?: string;
   /** Sal do hash de IP usado no limite de requisições. Segredo. */
   HASH_SALT?: string;
+  /**
+   * User-Agent enviado à Wikimedia (exigem um identificador com contato, ex.: "NomeDoApp/1.0 (contato@dominio.com)").
+   * Defina antes do lançamento; sem ele, usamos um identificador genérico.
+   */
+  WIKIMEDIA_UA?: string;
 }

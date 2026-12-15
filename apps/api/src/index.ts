@@ -1,7 +1,10 @@
+import { buildDay, buscarMunicipios } from "@diazero/data";
 import {
   WAITLIST_CONSENT_TEXT,
   VARIANTS,
+  daySchema,
   eventSchema,
+  municipiosQuerySchema,
   priceCentsFor,
   waitlistSchema,
 } from "@diazero/shared";
@@ -121,6 +124,51 @@ app.post("/waitlist", bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json({ er
 
   // Resposta idêntica exista o e-mail ou não (não revela quem já está na lista).
   return c.json({ ok: true });
+});
+
+/* ---------- o dia do nascimento ---------- */
+
+// Busca de município para o campo "onde você nasceu". Não envolve dado pessoal.
+app.get("/municipios", async (c) => {
+  const blocked = await guard(c, "municipios", 120, 60);
+  if (blocked) return blocked;
+  const q = municipiosQuerySchema.safeParse(c.req.query("q") ?? "");
+  if (!q.success) return c.json({ resultados: [] });
+  const resultados = buscarMunicipios(q.data, 8).map(({ id, nome, uf }) => ({ id, nome, uf }));
+  return c.json({ resultados });
+});
+
+/**
+ * Monta o dia do nascimento. POST (e não GET) de propósito: nome e data de nascimento são dados pessoais
+ * e não devem aparecer na URL, em logs de acesso nem em caches. Nada disso é gravado.
+ *
+ * Sem credencial, os capítulos "selados" nem são calculados (só avisam que existem). Até a Etapa 3 (pagamento)
+ * existir, o único jeito de liberá-los é o ADMIN_TOKEN, para conferência interna.
+ */
+app.post("/day", bodyLimit({ maxSize: 2 * 1024, onError: (c) => c.json({ error: "payload_too_large" }, 413) }), async (c) => {
+  const blocked = await guard(c, "day", 20, 60);
+  if (blocked) return blocked;
+
+  const parsed = daySchema.safeParse(await readJson(c));
+  if (!parsed.success) return c.json({ error: "invalid_input" }, 400);
+
+  // Credencial opcional. Se enviada e errada, avisamos (401) em vez de rebaixar em silêncio.
+  let incluirCompletos = false;
+  const auth = c.req.header("authorization");
+  if (auth) {
+    const token = c.env.ADMIN_TOKEN;
+    const given = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!token || token.length < 16 || !(await safeEqual(given, token))) return c.json({ error: "unauthorized" }, 401);
+    incluirCompletos = true;
+  }
+
+  const r = parsed.data;
+  const day = await buildDay(
+    { nome: r.nome, nascimento: r.nascimento, hora: r.hora, municipioId: r.municipioId, incluirCompletos },
+    { userAgent: c.env.WIKIMEDIA_UA },
+  );
+  if ("erro" in day) return c.json({ error: day.erro }, 400);
+  return c.json(day);
 });
 
 /* ---------- painel (protegido por ADMIN_TOKEN) ---------- */

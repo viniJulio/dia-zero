@@ -115,6 +115,12 @@ export const SOURCES = {
     license: "ODbL 1.0 (atribuição)",
     attribution: "Fonte: Banco Central do Brasil (dados abertos).",
   },
+  ipeaCambio: {
+    name: "Ipeadata — Taxa de câmbio R$/US$, média mensal (Banco Central, Boletim)",
+    url: "https://www.ipeadata.gov.br",
+    license: "A confirmar (indício de CC BY 2.5 BR); série do Banco Central do Brasil",
+    attribution: "Fonte: Ipeadata (Ipea); dados originais do Banco Central do Brasil.",
+  },
   ipeaSalario: {
     name: "Ipeadata — Salário mínimo vigente e real",
     url: "https://www.ipeadata.gov.br",

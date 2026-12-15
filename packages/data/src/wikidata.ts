@@ -1,5 +1,6 @@
 import { SOURCES, ok, unavailable, type Chapter, type ChapterId } from "./chapter";
 import { toISODate, type YMD } from "./dates";
+import { efemerides, type EfemeridesSnapshot } from "./efemerides";
 import { describeFailure, fetchJson, type NetDeps } from "./net";
 
 /**
@@ -15,9 +16,25 @@ const Q_HUMAN = "wd:Q5";
 const Q_BRAZIL = "wd:Q155";
 const Q_CURRENCY = "wd:Q8142";
 /** Classes que não são "eventos" de verdade: décadas, anos, séculos, datas, listas, categorias, desambiguação, moedas, épocas. */
-const NOT_EVENT_CLASSES = "wd:Q39911 wd:Q577 wd:Q578 wd:Q205892 wd:Q13406463 wd:Q4167836 wd:Q4167410 wd:Q3186692";
+const NOT_EVENT_CLASSES = [
+  "wd:Q39911", // década
+  "wd:Q577", // ano
+  "wd:Q578", // século
+  "wd:Q205892", // data do calendário
+  "wd:Q13406463", // lista da Wikimedia
+  "wd:Q4167836", // categoria da Wikimedia
+  "wd:Q4167410", // página de desambiguação
+  "wd:Q3186692", // época astronômica
+  "wd:Q5398426", // série de televisão (a "estreia" não é um acontecimento)
+  "wd:Q15416", // programa de televisão
+  "wd:Q11424", // filme
+  "wd:Q482994", // álbum
+  "wd:Q134556", // single
+  "wd:Q7889", // jogo eletrônico
+].join(" ");
 /** Rótulos que sobram mesmo assim (ex.: "mortes em 2000", "década de 2000", "J2000.0"). */
-const NOISE_LABEL = /^(d[ée]cada|s[ée]culo|mil[êe]nio|segundo mil[ée]nio|mortes|nascimentos|mortos|nascidos|anos?)\b|^J\d{4}(\.\d)?$/i;
+const NOISE_LABEL =
+  /^(d[ée]cada|s[ée]culo|mil[êe]nio|segundo mil[ée]nio|mortes|nascimentos|mortos|nascidos|anos?)\b|^J\d{4}(\.\d)?$|^\d{1,2}(º)? de [a-zçãé]+ de \d{3,4}$|^\d{3,4}$/i;
 
 export interface Item {
   id: string; // QID, ex.: "Q123"
@@ -26,10 +43,17 @@ export interface Item {
   /** Em quantas edições da Wikipédia o item tem verbete. */
   idiomas: number;
   url: string;
+  /** Só no plano B ("mesmo dia e mês"): o ano em que aconteceu/nasceu. */
+  ano?: number;
 }
 
 export interface ListasPorLugar {
   data: string;
+  /**
+   * "mesma_data": mesmo dia, mês E ano do nascimento.
+   * "mesmo_dia_do_ano": mesmo dia e mês, mas em OUTROS anos (plano B quando não há nada na data exata).
+   */
+  modo: "mesma_data" | "mesmo_dia_do_ano";
   noBrasil: Item[];
   noMundo: Item[];
 }
@@ -135,6 +159,7 @@ function assemble(
   r: { noBrasil: Item[]; noMundo: Item[]; failures: unknown[] },
   emptyReason: string,
   notes: string[],
+  modo: ListasPorLugar["modo"] = "mesma_data",
 ): Chapter<ListasPorLugar> {
   const fontes = [SOURCES.wikidata];
   if (r.noBrasil.length === 0 && r.noMundo.length === 0) {
@@ -143,39 +168,85 @@ function assemble(
     return unavailable(id, emptyReason, fontes);
   }
   const extra = r.failures.length > 0 ? ["Parte da lista não pôde ser carregada agora; ela pode estar incompleta."] : [];
-  return ok(id, "crowdsourced", { data: toISODate(date), noBrasil: r.noBrasil, noMundo: r.noMundo }, fontes, [...notes, ...extra]);
+  return ok(id, "crowdsourced", { data: toISODate(date), modo, noBrasil: r.noBrasil, noMundo: r.noMundo }, fontes, [...notes, ...extra]);
+}
+
+/**
+ * Plano B: nada com a data completa => efemérides do mesmo dia e mês em outros anos (snapshot local), claramente
+ * rotuladas. Não usa rede: só há dois resultados possíveis, "ok" ou "não há nada neste dia".
+ */
+function planoB(
+  id: ChapterId,
+  tipo: "births" | "events",
+  date: YMD,
+  limites: { brasil: number; mundo: number },
+  vazio: string,
+  nota: string,
+  snap?: EfemeridesSnapshot,
+): Chapter<ListasPorLugar> {
+  const fontes = [SOURCES.wikipedia, SOURCES.wikidata];
+  const r = efemerides(tipo, date, limites, snap);
+  if (r.noBrasil.length === 0 && r.noMundo.length === 0) return unavailable(id, vazio, fontes);
+  return ok(id, "crowdsourced", { data: toISODate(date), modo: "mesmo_dia_do_ano", noBrasil: r.noBrasil, noMundo: r.noMundo }, fontes, [nota]);
 }
 
 /* ---------- Capítulos ---------- */
 
-/** "Nascidos no mesmo dia": pessoas com verbete que fazem aniversário na mesma data completa (dia, mês e ano). */
-export async function mesmoDia(date: YMD, deps: NetDeps = {}): Promise<Chapter<ListasPorLugar>> {
+/**
+ * "Nascidos no mesmo dia": pessoas com verbete que nasceram na mesma data completa (dia, mês e ano).
+ * Se não houver ninguém (comum para nascidos depois de ~2005), mostra quem faz aniversário no mesmo dia e mês.
+ */
+export async function mesmoDia(date: YMD, deps: NetDeps = {}, snapEfemerides?: EfemeridesSnapshot): Promise<Chapter<ListasPorLugar>> {
   const r = await twoLists(
     (brazil) => personQuery(date, brazil ? { brazil, minSitelinks: 3, limit: 4 } : { brazil, minSitelinks: 10, limit: 5 }),
     deps,
   );
+  const nenhum = r.noBrasil.length === 0 && r.noMundo.length === 0;
+  if (nenhum && r.failures.length === 0) {
+    return planoB(
+      "mesmo_dia",
+      "births",
+      date,
+      { brasil: 3, mundo: 5 },
+      "Não encontramos pessoas com verbete que façam aniversário neste dia.",
+      "Ninguém com verbete nasceu exatamente nesta data (só dia e mês iguais, em outros anos). Lista colaborativa da Wikipédia; a ordem é pelo número de idiomas em que a pessoa tem verbete, o que mede alcance e não mérito.",
+      snapEfemerides,
+    );
+  }
   return assemble(
     "mesmo_dia",
     date,
     r,
-    "Não encontramos ninguém com verbete de grande alcance nascido exatamente nesta data. Isso é comum: só uma parte das pessoas está no Wikidata.",
+    "Não encontramos ninguém com verbete de grande alcance nascido exatamente nesta data.",
     [
       "Lista colaborativa (Wikidata). A ordem é pelo número de idiomas da Wikipédia em que a pessoa tem verbete, o que é um indicador de alcance e não de mérito. Pode haver omissões.",
     ],
   );
 }
 
-/** "O que aconteceu": eventos com data exata igual à do nascimento. */
-export async function evento(date: YMD, deps: NetDeps = {}): Promise<Chapter<ListasPorLugar>> {
+/** "O que aconteceu": eventos com data exata igual à do nascimento; senão, do mesmo dia e mês em outros anos. */
+export async function evento(date: YMD, deps: NetDeps = {}, snapEfemerides?: EfemeridesSnapshot): Promise<Chapter<ListasPorLugar>> {
   const r = await twoLists(
     (brazil) => eventQuery(date, brazil ? { brazil, minSitelinks: 5, limit: 3 } : { brazil, minSitelinks: 10, limit: 4 }),
     deps,
   );
+  const nenhum = r.noBrasil.length === 0 && r.noMundo.length === 0;
+  if (nenhum && r.failures.length === 0) {
+    return planoB(
+      "evento",
+      "events",
+      date,
+      { brasil: 2, mundo: 4 },
+      "Não encontramos um evento de grande repercussão registrado nesta data.",
+      "Nada de grande repercussão ficou registrado com a data exata. Mostramos o que aconteceu no mesmo dia e mês, em outros anos (efemérides da Wikipédia).",
+      snapEfemerides,
+    );
+  }
   return assemble(
     "evento",
     date,
     r,
-    "Não encontramos um evento de grande repercussão registrado exatamente nesta data. Em muitos dias nada foi catalogado com data exata.",
+    "Não encontramos um evento de grande repercussão registrado exatamente nesta data.",
     [
       "Lista colaborativa (Wikidata): eventos com data exata registrada, ordenados pelo número de idiomas da Wikipédia em que têm verbete. Pode haver omissões ou datas imprecisas, confira a fonte.",
     ],

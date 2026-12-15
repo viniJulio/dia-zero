@@ -29,6 +29,14 @@ describe("integridade dos snapshots (protege contra um refresh quebrado)", () =>
     expect(Object.values(dolarSnap.valores as Record<string, number>).every((v) => v > 0)).toBe(true);
   });
 
+  it("dólar: média mensal contínua de 1970-05 a 1984-11 (cobre o que a série diária não cobre)", () => {
+    const meses = Object.keys((dolarSnap as unknown as { mediaMensal: Record<string, number> }).mediaMensal);
+    expect(meses).toHaveLength(175);
+    expect(meses[0]).toBe("1970-05");
+    expect(meses[meses.length - 1]).toBe("1984-11");
+    expect((dolarSnap as unknown as { mediaMensalValidacao: { maiorDiferencaRelativa: number } }).mediaMensalValidacao.maiorDiferencaRelativa).toBeLessThan(0.02);
+  });
+
   it("salário mínimo: mensal contínuo de 1940-07 sem buracos", () => {
     const months = Object.keys(salarioSnap.nominal);
     expect(months[0]).toBe("1940-07");
@@ -91,11 +99,36 @@ describe("dólar", () => {
     expect(d.valorNaMoedaDaEpoca).toBeLessThan(1.9);
   });
 
-  it("antes de 28/11/1984 é indisponível com motivo (não inventa)", () => {
-    const c = dolar(D("1984-11-27"));
+  it("antes da série diária (28/11/1984): média do mês do Ipeadata, rotulada como tal", () => {
+    const d = okData(dolar(D("1980-05-20")));
+    expect(d.tipo).toBe("media_do_mes");
+    expect(d.mesDaMedia).toBe("1980-05");
+    expect(d.dataDaCotacao).toBeNull();
+    expect(d.moeda.symbol).toBe("Cr$");
+    expect(d.valorNaMoedaDaEpoca).toBeCloseTo(49.79, 2);
+    expect(d.vezesEmReais).toBeNull();
+    const c = dolar(D("1980-05-20"));
+    if (c.status !== "ok") throw new Error("esperado ok");
+    expect(c.notes.join(" ")).toMatch(/média do mês/);
+    expect(c.sources[0]?.name).toMatch(/Ipeadata/);
+  });
+
+  it("véspera da série diária (27/11/1984) usa a média de novembro/1984; no dia 28 já é diária", () => {
+    const antes = okData(dolar(D("1984-11-27")));
+    expect(antes.tipo).toBe("media_do_mes");
+    expect(antes.mesDaMedia).toBe("1984-11");
+    // Coerente com a primeira cotação diária (Cr$ 2.828): a média do mês fica na mesma ordem de grandeza.
+    expect(antes.valorNaMoedaDaEpoca).toBeGreaterThan(2500);
+    expect(antes.valorNaMoedaDaEpoca).toBeLessThan(3000);
+    expect(okData(dolar(D("1984-11-28"))).tipo).toBe("diaria");
+  });
+
+  it("antes de 15/05/1970 é indisponível com motivo (não inventa)", () => {
+    const c = dolar(D("1970-05-14"));
     expect(c.status).toBe("unavailable");
-    if (c.status === "unavailable") expect(c.reason).toMatch(/28\/11\/1984/);
+    if (c.status === "unavailable") expect(c.reason).toMatch(/maio de 1970/);
     expect(dolar(D("1960-05-05")).status).toBe("unavailable");
+    expect(dolar(D("1970-05-15")).status).toBe("ok");
   });
 
   it("explica a moeda quando não é real", () => {

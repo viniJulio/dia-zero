@@ -12,6 +12,8 @@ export interface DolarSnapshot {
   ultimaData: string;
   /** Data ISO → US$ 1 na MOEDA DA ÉPOCA. */
   valores: Record<string, number>;
+  /** "YYYY-MM" → média do mês, já em R$ (05/1970–11/1984, antes da série diária). */
+  mediaMensal?: Record<string, number>;
 }
 export interface SalarioSnapshot {
   primeiroMes: string;
@@ -56,8 +58,12 @@ const ymKey = (d: YMD) => `${String(d.y).padStart(4, "0")}-${String(d.m).padStar
 /* ---------- Dólar ---------- */
 
 export interface DolarData {
-  /** Data da cotação usada (pode ser anterior ao nascimento: fim de semana/feriado). */
-  dataDaCotacao: string;
+  /** "diaria": cotação de um dia. "media_do_mes": só existe a média do mês (nascidos de 05/1970 a 11/1984). */
+  tipo: "diaria" | "media_do_mes";
+  /** Data da cotação usada (pode ser anterior ao nascimento: fim de semana/feriado). Nula na média do mês. */
+  dataDaCotacao: string | null;
+  /** Mês da média (YYYY-MM). Nulo na cotação diária. */
+  mesDaMedia: string | null;
   /** US$ 1 vale quanto, na moeda vigente na época. */
   valorNaMoedaDaEpoca: number;
   moeda: Currency;
@@ -71,16 +77,44 @@ const MAX_LOOKBACK_DAYS = 7;
 
 export function dolar(birth: YMD, snap: DolarSnapshot = DOLAR): Chapter<DolarData> {
   const birthIso = toISODate(birth);
-  const fontes = [SOURCES.bcbDolar];
+  const lastIso = snap.ultimaData;
+  const lastValue = snap.valores[lastIso];
+  if (lastValue === undefined) return unavailable("dolar", "Cotação atual indisponível.", [SOURCES.bcbDolar], true);
+  const cotacaoAtual = { data: lastIso, valor: lastValue };
 
+  // Antes da série diária (28/11/1984): média do mês do Ipeadata, se a moeda da época tiver conversão validada.
   if (birthIso < snap.primeiraData) {
-    return unavailable(
+    const ym = ymKey(birth);
+    const media = snap.mediaMensal?.[ym];
+    const conv = media === undefined ? null : fromReais(media, birthIso);
+    if (!conv) {
+      return unavailable(
+        "dolar",
+        `Só temos o dólar a partir de maio de 1970 (média do mês) e, dia a dia, desde ${dataBR(snap.primeiraData)}. Antes disso a conversão entre as moedas da época não é confiável.`,
+        [SOURCES.ipeaCambio],
+      );
+    }
+    return ok(
       "dolar",
-      `A série oficial de câmbio do Banco Central só começa em ${dataBR(snap.primeiraData)}. Antes disso não há cotação diária confiável.`,
-      fontes,
+      "official",
+      {
+        tipo: "media_do_mes",
+        dataDaCotacao: null,
+        mesDaMedia: ym,
+        valorNaMoedaDaEpoca: conv.value,
+        moeda: conv.currency,
+        cotacaoAtual,
+        vezesEmReais: null,
+      },
+      [SOURCES.ipeaCambio],
+      [
+        `A cotação diária do Banco Central só começa em ${dataBR(snap.primeiraData)}. Para ${mesCurto(ym)} mostramos a média do mês.`,
+        `Na época a moeda era o ${conv.currency.name} (${conv.currency.symbol}). O valor é mostrado nessa moeda, sem conversão.`,
+      ],
     );
   }
 
+  const fontes = [SOURCES.bcbDolar];
   // Fim de semana/feriado: usa o último dia útil anterior (até 7 dias).
   let used = birth;
   let value: number | undefined;
@@ -105,18 +139,16 @@ export function dolar(birth: YMD, snap: DolarSnapshot = DOLAR): Chapter<DolarDat
     notes.push(`Na época a moeda era o ${era.currency.name} (${era.currency.symbol}). O valor é mostrado nessa moeda, sem conversão.`);
   }
 
-  const lastIso = snap.ultimaData;
-  const lastValue = snap.valores[lastIso];
-  if (lastValue === undefined) return unavailable("dolar", "Cotação atual indisponível.", fontes);
-
   return ok(
     "dolar",
     "official",
     {
+      tipo: "diaria",
       dataDaCotacao: usedIso,
+      mesDaMedia: null,
       valorNaMoedaDaEpoca: value,
       moeda: era.currency,
-      cotacaoAtual: { data: lastIso, valor: lastValue },
+      cotacaoAtual,
       vezesEmReais: era.currency.code === "BRL" ? Math.round((lastValue / value) * 100) / 100 : null,
     },
     fontes,

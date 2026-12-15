@@ -46,3 +46,31 @@ export const eventSchema = z.object({
   utmSource: shortText,
 });
 export type EventInput = z.infer<typeof eventSchema>;
+
+/* ---------- Consulta do "dia do nascimento" ---------- */
+
+/**
+ * Pedido à API do dia. Vai no CORPO de um POST (nunca na URL): nome e data de nascimento são dados pessoais
+ * e não podem cair em logs de acesso, histórico do navegador ou caches.
+ */
+export const daySchema = z.object({
+  /** Só o primeiro nome é usado (capítulo "nome"); nunca é gravado nem devolvido. */
+  nome: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+  nascimento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  hora: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .or(z.literal(""))
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+  /** Código IBGE do município (7 dígitos), obtido da busca /api/municipios. */
+  municipioId: z.number().int().min(1_000_000).max(9_999_999),
+});
+export type DayRequest = z.infer<typeof daySchema>;
+
+export const municipiosQuerySchema = z.string().trim().min(2).max(60);
