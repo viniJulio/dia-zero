@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ceu, lua, moonPhaseName } from "./astro";
-import { daysBetween, parseISODate, weekdayPt, zonedToUtc } from "./dates";
+import { addDays, daysBetween, parseISODate, toISODate, weekdayPt, zonedToUtc, type YMD } from "./dates";
 import { vidaEmNumeros } from "./life";
 
 const D = (s: string) => {
@@ -86,6 +86,36 @@ describe("lua", () => {
       expect(r.data.idadeDaLuaEmDias).toBeLessThan(29.6);
       expect(r.data.luaNovaAnterior <= iso).toBe(true);
     }
+  });
+});
+
+describe("lua nova anterior no horário local", () => {
+  it("usa a data do Brasil, não a de UTC (lua nova de 08/12/2026 às 21h52 em Brasília)", () => {
+    // Lua nova: 2026-12-09T00:52Z = 08/12/2026 21:52 em Brasília.
+    const r = lua({ date: D("2026-12-09"), time: { hour: 12, minute: 0 }, tz: "America/Sao_Paulo" });
+    expect(r.data.luaNovaAnterior).toBe("2026-12-08");
+    expect(r.data.idadeDaLuaEmDias).toBeCloseTo(0.6, 1);
+  });
+
+  it("quando a lua nova cai de manhã no Brasil, a data local e a de UTC coincidem (25/02/1990)", () => {
+    const r = lua({ date: D("1990-03-15"), time: { hour: 14, minute: 30 }, tz: "America/Sao_Paulo" });
+    expect(r.data.luaNovaAnterior).toBe("1990-02-25");
+  });
+});
+
+describe("idade da lua e lua nova anterior em todas as datas", () => {
+  it("de 1900 a 2026, a idade bate com o ângulo da fase e nunca passa de um mês (inclusive logo depois da lua nova)", () => {
+    let d: YMD = { y: 1900, m: 1, d: 1 };
+    const falhas: string[] = [];
+    for (let i = 0; i < 127 * 365; i += 2) {
+      const x = addDays(d, i);
+      const r = lua({ date: x, tz: "America/Sao_Paulo" }).data;
+      // A Lua anda em média 12,19°/dia; a órbita elíptica desvia até ~±6°, então 20° é folga segura e ainda pega o erro de ~1 mês.
+      const esperadoPorAngulo = r.anguloDeFase / 12.19;
+      const ok = r.idadeDaLuaEmDias >= 0 && r.idadeDaLuaEmDias < 29.9 && Math.abs(r.idadeDaLuaEmDias - esperadoPorAngulo) < 1.7;
+      if (!ok) falhas.push(`${toISODate(x)}: idade ${r.idadeDaLuaEmDias}, ângulo ${r.anguloDeFase}`);
+    }
+    expect(falhas.slice(0, 5)).toEqual([]);
   });
 });
 

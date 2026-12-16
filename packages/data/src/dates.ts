@@ -101,3 +101,10 @@ export function horaNoFuso(instante: Date, tz: string): string {
   const get = (type: string) => String(parts.find((p) => p.type === type)?.value ?? "0").padStart(2, "0");
   return `${get("hour")}:${get("minute")}`;
 }
+
+/** Dia, mês e ano do instante no fuso `tz` (a data que a pessoa veria no relógio e no calendário de lá). */
+export function dataNoFuso(instante: Date, tz: string): YMD {
+  const parts = formatadorDoFuso(tz).formatToParts(instante);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { y: get("year"), m: get("month"), d: get("day") };
+}

@@ -2,7 +2,7 @@ import * as Astronomy from "astronomy-engine";
 import { SOURCES, ok, type ChapterOk } from "./chapter";
 import { leitura } from "./simbolos";
 import { longitudeDe, signoDaLongitude } from "./signo";
-import { toISODate, zonedToUtc, type YMD } from "./dates";
+import { dataNoFuso, toISODate, zonedToUtc, type YMD } from "./dates";
 
 /* ---------- Lua ---------- */
 
@@ -54,8 +54,16 @@ export function lua({ date, time, tz }: LuaInput): ChapterOk<LuaData> {
   const angle = Astronomy.MoonPhase(t);
   const illum = Astronomy.Illumination(Astronomy.Body.Moon, t).phase_fraction;
 
-  // Lua nova anterior: procura a partir de 31 dias antes (a lunação dura ~29,5 dias).
-  const prevNew = Astronomy.SearchMoonPhase(0, t.AddDays(-31), 31);
+  // Lua nova anterior: a ÚLTIMA lua nova até o instante. A busca devolve a primeira depois da data inicial; como a lunação
+  // dura ~29,5 dias e a janela é de 31, nascimentos até ~1,5 dia depois de uma lua nova enxergam duas: vale a mais recente.
+  let prevNew = Astronomy.SearchMoonPhase(0, t.AddDays(-31), 31);
+  for (let i = 0; prevNew && i < 2; i++) {
+    const resto = (instant.getTime() - prevNew.date.getTime()) / 86_400_000;
+    // janela: de 1 dia depois da lua nova achada até o instante (resto - 1 dia a partir dali)
+    const seguinte = resto > 1 ? Astronomy.SearchMoonPhase(0, prevNew.AddDays(1), resto - 1) : null;
+    if (!seguinte) break;
+    prevNew = seguinte;
+  }
   const prevNewDate = prevNew && prevNew.date.getTime() <= instant.getTime() ? prevNew.date : null;
   const ageDays = prevNewDate ? (instant.getTime() - prevNewDate.getTime()) / 86_400_000 : 0;
 
@@ -74,7 +82,7 @@ export function lua({ date, time, tz }: LuaInput): ChapterOk<LuaData> {
       anguloDeFase: round(angle, 1),
       iluminacaoPercentual: Math.round(illum * 100),
       idadeDaLuaEmDias: round(ageDays, 1),
-      luaNovaAnterior: prevNewDate ? toISODate(utcYMD(prevNewDate)) : "",
+      luaNovaAnterior: prevNewDate ? toISODate(dataNoFuso(prevNewDate, tz)) : "",
     },
     [SOURCES.astronomyEngine],
     notes,
