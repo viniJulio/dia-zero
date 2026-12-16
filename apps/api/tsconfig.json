@@ -22,5 +22,8 @@
     "src",
     "test",
     "scripts"
+  ],
+  "exclude": [
+    "src/inline-entry.ts"
   ]
 }

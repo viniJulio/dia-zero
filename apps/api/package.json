@@ -11,7 +11,9 @@
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
     "db:migrate:local": "wrangler d1 migrations apply dia-zero --local",
-    "db:migrate:remote": "wrangler d1 migrations apply dia-zero --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply dia-zero --remote",
+    "inline:assets": "node scripts/gen-inline-assets.mjs",
+    "deploy:inline:demo": "npm run inline:assets && wrangler deploy -c wrangler.inline.jsonc --var DEMO_MODE:1"
   },
   "dependencies": {
     "@diazero/data": "*",

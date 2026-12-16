@@ -2,6 +2,10 @@
 
 Marque cada item antes de publicar. `npm run deploy` já **bloqueia** a publicação enquanto os 3 primeiros campos de `packages/shared/src/brand.ts` estiverem vazios.
 
+## Demonstração publicada
+
+Endereço: https://dia-zero.diazero.workers.dev (veja [deploy.md](deploy.md)). Para o lançamento de verdade, trocar para domínio próprio, preencher a marca e usar `npm run deploy`.
+
 ## Se já publicou a demonstração (`npm run deploy:demo`)
 
 - [ ] Antes do lançamento de verdade: preencher a marca abaixo e rodar `npm run deploy` (sem `DEMO_MODE`). Isso religa a lista de espera e troca os dados de exemplo pelos reais.

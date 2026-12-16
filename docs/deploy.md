@@ -1,5 +1,24 @@
 # Publicar o site (Cloudflare, plano gratuito)
 
+## Situação atual
+
+- **Demonstração no ar:** https://dia-zero.diazero.workers.dev (versão de demonstração: dados legais de exemplo, cadastro de e-mail desligado, fora dos buscadores).
+- Conta Cloudflare do projeto, Worker `dia-zero`, banco D1 `dia-zero` (id em `apps/api/wrangler.jsonc`; não é segredo) e endereço `diazero.workers.dev`.
+- Segredos do servidor (`HASH_SALT`, `ADMIN_TOKEN`) já gravados na Cloudflare. O `ADMIN_TOKEN` **não** foi exibido nem guardado no repositório; para ver as estatísticas peça a quem tem acesso ao ambiente, ou defina um novo (veja "Trocar a senha do painel").
+
+### Publicar de novo a demonstração (a partir do ambiente em nuvem do Claude)
+
+```bash
+DIA_ZERO_DEMO=1 npm run build -w @diazero/web
+cd apps/api && npm run inline:assets && wrangler deploy -c wrangler.inline.jsonc --var DEMO_MODE:1
+```
+
+Por que "inline"? Neste ambiente um proxy troca o cabeçalho `Authorization`, e o envio de arquivos estáticos da Cloudflare usa uma senha temporária própria (dá erro 401). A variante `wrangler.inline.jsonc` embute os arquivos do site dentro do Worker (`src/static.ts`). Fora deste ambiente, use o deploy normal abaixo, que usa o recurso de arquivos estáticos da Cloudflare (não conta nas requisições do plano gratuito).
+
+### Trocar a senha do painel
+
+Gere um valor novo (`openssl rand -hex 32`), coloque num arquivo JSON `{"ADMIN_TOKEN":"…"}` fora do repositório e publique com `--secrets-file arquivo.json`, ou use `npx wrangler secret put ADMIN_TOKEN -c apps/api/wrangler.jsonc`.
+
 O site e a API rodam juntos num único Worker da Cloudflare, com o banco D1. Tudo cabe no plano gratuito: o pacote tem ~410 KiB compactado (limite: 3 MiB).
 
 ## Duas formas de publicar

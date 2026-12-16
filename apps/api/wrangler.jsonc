@@ -17,12 +17,16 @@
     {
       "binding": "DB",
       "database_name": "dia-zero",
-      // Em desenvolvimento local o id é ignorado. Em produção, rode
-      // `npx wrangler d1 create dia-zero` e cole aqui o database_id gerado.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Em desenvolvimento local o id é ignorado. Este é o banco de produção criado na Cloudflare
+      // (o id não é segredo). Em outra conta: `npx wrangler d1 create dia-zero` e troque o id.
+      "database_id": "942f937b-b825-44df-8cbd-e8369274c3c4",
       "migrations_dir": "migrations"
     }
   ],
+
+  // Só o endereço principal (…workers.dev): sem endereços de pré-visualização por versão, que ficariam públicos.
+  "workers_dev": true,
+  "preview_urls": false,
 
   "observability": { "enabled": true }
 

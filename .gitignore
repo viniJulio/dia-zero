@@ -16,3 +16,4 @@ dist/
 .idea/
 coverage/
 dist-preview/
+apps/api/.generated/

@@ -18,6 +18,8 @@ Produto inspirado em uma ideia existente, com implementação, conteúdo e ident
 
 **O que existe hoje:** o site com a **parte gratuita funcionando** (a pessoa informa data, hora opcional e cidade e vê lua, vida em números, dólar, salário mínimo e clima, cada um com fonte e rótulo de qualidade, mais um cartão para compartilhar), os capítulos pagos aparecendo **trancados**, e a lista de espera com teste de preço. **Ainda não existe** a cobrança (Etapa 3): o botão dos capítulos trancados leva à lista de espera, não a um pagamento.
 
+**Demonstração pública:** https://dia-zero.diazero.workers.dev — dados legais de exemplo, cadastro de e-mail desligado e fora dos buscadores. Veja [docs/deploy.md](docs/deploy.md).
+
 ## Como rodar no seu computador
 
 Pré-requisito: [Node.js](https://nodejs.org) 20 ou superior (`node -v` para conferir).
