@@ -116,7 +116,7 @@ export function Home({ variant, onJoin }: Props) {
           <h2 className="titulo mt-3 text-5xl sm:text-6xl">Como vai funcionar</h2>
           <ol className="mt-12 grid gap-8 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="relative border-t border-gold/40 pt-5">
+              <li key={s.title} className="relative">
                 <span className="brilho-ouro font-display text-6xl font-semibold" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -187,7 +187,7 @@ export function Home({ variant, onJoin }: Props) {
               { t: "Estrela é estrela, tradição é tradição", d: "As posições dos astros são calculadas. O que cada signo significa é tradição e diversão, e nós avisamos qual é qual." },
               { t: "Só o necessário", d: "Sem cookies de rastreamento e sem vender seus dados. Guardamos apenas o que o serviço precisa." },
             ].map((x) => (
-              <li key={x.t} className="border-l border-gold/40 pl-5">
+              <li key={x.t}>
                 <p className="font-display text-3xl font-semibold text-ivory">{x.t}</p>
                 <p className="mt-2 text-mist">{x.d}</p>
               </li>
@@ -201,9 +201,9 @@ export function Home({ variant, onJoin }: Props) {
         <div className="mx-auto max-w-3xl px-5">
           <h2 className="titulo text-5xl sm:text-6xl">Perguntas frequentes</h2>
           <Ornamento className="mt-4" />
-          <div className="mt-6 divide-y divide-gold/15">
+          <div className="mt-6 space-y-1">
             {FAQ.map((item) => (
-              <details key={item.q} className="group py-5">
+              <details key={item.q} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold text-ivory [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <Icon name="chevron" className="size-5 shrink-0 text-gold transition group-open:rotate-180" />
