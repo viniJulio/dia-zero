@@ -9,8 +9,10 @@ interface Props {
 export function Header({ rota, onJoin }: Props) {
   const noInicio = rota === "inicio";
   return (
-    <header className="sticky top-0 z-30 border-b border-gold/15 bg-void/75 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+    <header className="sticky top-0 z-30">
+      {/* Fundo do topo que se dissolve para baixo: o texto que rola por trás some sem criar uma faixa com borda. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -bottom-4 bg-void/85 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
         <Logo />
         <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3">
           {noInicio && (

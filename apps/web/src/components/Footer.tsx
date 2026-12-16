@@ -5,7 +5,7 @@ import { Ornamento } from "./Ornamento";
 
 export function Footer() {
   return (
-    <footer className="mt-10 bg-void-2/80">
+    <footer className="mt-10">
       <Ornamento className="mx-auto max-w-6xl px-5 py-6" />
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pb-10 sm:flex-row sm:items-center sm:justify-between">
         <div>

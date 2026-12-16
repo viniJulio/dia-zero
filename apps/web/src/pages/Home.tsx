@@ -68,7 +68,7 @@ export function Home({ variant, onJoin }: Props) {
       </section>
 
       {/* O QUE VOCÊ VAI DESCOBRIR */}
-      <section id="descobrir" className="scroll-mt-16 border-y border-gold/15 bg-void-2/70 py-20">
+      <section id="descobrir" className="scroll-mt-16 py-20">
         <div className="mx-auto max-w-6xl px-5">
           <p className="rotulo">O que há dentro</p>
           <h2 className="titulo mt-3 max-w-2xl text-5xl sm:text-6xl">O que você vai descobrir sobre o seu dia</h2>
@@ -140,7 +140,7 @@ export function Home({ variant, onJoin }: Props) {
       </section>
 
       {/* PREÇOS (teste de demanda) */}
-      <section id="precos" className="scroll-mt-16 border-y border-gold/15 bg-void-2/70 py-20">
+      <section id="precos" className="scroll-mt-16 py-20">
         <div className="mx-auto max-w-6xl px-5">
           <MoonRow className="mb-8 h-5 w-64 text-ivory" />
           <h2 className="titulo max-w-2xl text-5xl sm:text-6xl">Qual destes faria sentido para você?</h2>
@@ -197,7 +197,7 @@ export function Home({ variant, onJoin }: Props) {
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-gold/15 bg-void-2/70 py-20">
+      <section className="py-20">
         <div className="mx-auto max-w-3xl px-5">
           <h2 className="titulo text-5xl sm:text-6xl">Perguntas frequentes</h2>
           <Ornamento className="mt-4" />

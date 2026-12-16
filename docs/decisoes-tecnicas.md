@@ -42,6 +42,7 @@ Registro das escolhas e do motivo. **Mudar uma destas decisões exige conversa**
 | 36 | **Época do nascimento** (presidente, geração, Copas) vem de snapshot com testes de regra (mandatos, faixas do Pew, Copa mais próxima ±365 dias) | Dados raros e estáveis; a final de 2002 está em 30/06 (o Wikidata diz 29/06: corrigido e documentado). | Consulta ao vivo. |
 | 37 | **Capítulos novos gratuitos são todos offline** (nenhuma chamada de rede) e custam < 1 ms | Mantém o gratuito dentro do limite de CPU do plano gratuito. O mapa astral completo (pago) custa ~14 ms e entra na checklist de pré-lançamento. | Tudo ao vivo. |
 | 38 | **Plano B de "nascidos no mesmo dia" usa o snapshot de famosos** (mesmo dia e mês) em vez das efemérides (4 de 366 dias) | Cobertura completa e rotulada como "outros anos". As efemérides continuam só no capítulo "evento", ainda incompleto. | Manter dois snapshots para o mesmo fim. |
+| 39 | **Fundo único em camada fixa** (névoa de cor + estrelas em `body::before/::after`), sem faixas nem linhas entre as seções; cabeçalho que se dissolve para baixo, sem borda | Feedback do usuário: o site parecia cheio de divisórias. Seções com fundo próprio e `border-y` criavam emendas sobre o degradê. Camada fixa (e não `background-attachment: fixed`) porque o iPhone ignora o segundo. | Fundo e borda por seção. |
 
 ## Segurança (resumo do que já existe)
 

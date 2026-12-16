@@ -8,6 +8,7 @@ Pedido do usuário depois de ver a demonstração: manter o design, mas **mais m
 
 ### Visual
 
+- **Fundo contínuo** em todas as telas (sem faixas nem linhas separando as seções), a pedido do usuário.
 - Tema **azul-noite com dourado e violeta**, campo de estrelas, roda do zodíaco na página inicial, lua dourada, ornamentos. Títulos em *Cormorant Garamond*, rótulos em *Cinzel*, texto em *Figtree* (todas **servidas pelo próprio site**, sem Google Fonts).
 - Contraste conferido: todos os pares de cor passam do mínimo AA (4,5:1); o pior caso é 5,3:1. Os movimentos de fundo respeitam a opção "reduzir movimento" do sistema.
 - **Cartão de compartilhar** redesenhado: moldura dourada, roda do zodíaco com a lua do dia e três fatos (Sol em signo, fase da lua, animal chinês). Continua **sem cidade e sem hora**.

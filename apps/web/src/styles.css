@@ -103,21 +103,27 @@
     color-scheme: dark;
   }
   body {
-    @apply bg-void font-sans text-ivory antialiased;
-    background-image:
-      radial-gradient(1100px 620px at 12% -8%, rgba(110, 76, 255, 0.28), transparent 62%),
-      radial-gradient(900px 560px at 100% 8%, rgba(240, 195, 107, 0.1), transparent 60%),
-      radial-gradient(1000px 700px at 50% 112%, rgba(90, 63, 214, 0.22), transparent 60%);
-    background-attachment: fixed;
+    @apply font-sans text-ivory antialiased;
     min-height: 100dvh;
   }
-  /* O céu estrelado fica fixo atrás de tudo. */
-  body::before {
+  /* O céu é UMA camada fixa atrás de tudo (névoa colorida + estrelas): a página inteira tem o mesmo fundo, sem faixas
+     nem emendas entre as seções. Uma camada fixa funciona em qualquer navegador (o iPhone ignora background-attachment: fixed). */
+  body::before,
+  body::after {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: 0;
     pointer-events: none;
+  }
+  body::before {
+    z-index: -1;
+    background-image:
+      radial-gradient(1100px 620px at 12% -8%, rgba(110, 76, 255, 0.26), transparent 62%),
+      radial-gradient(900px 560px at 100% 8%, rgba(240, 195, 107, 0.09), transparent 60%),
+      radial-gradient(1000px 700px at 50% 112%, rgba(90, 63, 214, 0.2), transparent 60%);
+  }
+  body::after {
+    z-index: -1;
     background-image: url("./assets/estrelas.svg");
     background-size: 640px 640px;
     opacity: 0.85;
