@@ -30,7 +30,7 @@ export function MoonRow({ className = "" }: { className?: string }) {
           <g key={p} transform={`translate(${cx} ${r})`}>
             <circle r={r} fill="currentColor" opacity={0.1} />
             {lit && (
-              <path d={lit.d} fill="#f5b94a" transform={lit.mirrored ? "scale(-1 1)" : undefined} />
+              <path d={lit.d} fill="#f0c36b" transform={lit.mirrored ? "scale(-1 1)" : undefined} />
             )}
           </g>
         );

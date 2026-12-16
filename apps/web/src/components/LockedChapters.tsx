@@ -22,30 +22,32 @@ export function LockedChapters({ day, variant, onJoin }: Props) {
   const plano: PlanId = "dia_completo";
 
   return (
-    <section aria-labelledby="titulo-selados" className="rounded-3xl bg-night p-6 text-paper sm:p-10">
-      <h2 id="titulo-selados" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-        Tem mais no seu dia
+    <section aria-labelledby="titulo-selados" className="cartao-destaque relative overflow-hidden p-6 sm:p-10">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-violet/25 blur-3xl" />
+      <p className="rotulo relative">Capítulos selados</p>
+      <h2 id="titulo-selados" className="titulo relative mt-2 text-4xl sm:text-5xl">
+        Tem <span className="italic brilho-ouro">mais</span> no seu dia
       </h2>
-      <p className="mt-3 max-w-2xl text-paper/75">
+      <p className="relative mt-3 max-w-2xl text-mist">
         {disponiveis > 0
-          ? `Mais ${disponiveis} ${disponiveis === 1 ? "capítulo está" : "capítulos estão"} guardados para quando você quiser abrir. Eles só são calculados depois do desbloqueio.`
+          ? `Mais ${disponiveis} ${disponiveis === 1 ? "capítulo está guardado" : "capítulos estão guardados"} para quando você quiser abrir. Eles só são calculados depois do desbloqueio.`
           : "Os capítulos completos dependem de dados que não existem para a sua data. Quando houver outros, avisaremos."}
       </p>
 
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {itens.map(({ id, cap }) => {
           const ui = CHAPTER_UI[id];
           const semDados = cap.semDadosParaEstaData;
           return (
-            <li key={id} className={`rounded-2xl p-5 ${semDados ? "border border-dashed border-paper/25" : "bg-white/10"}`}>
+            <li key={id} className={`rounded-2xl p-5 ${semDados ? "border border-dashed border-ivory/20" : "border border-gold/20 bg-white/[0.06]"}`}>
               <div className="flex items-center gap-3">
-                <span className={`grid size-10 place-items-center rounded-xl ${semDados ? "bg-white/5 text-paper/50" : "bg-white/10 text-sun"}`}>
+                <span className={`grid size-10 place-items-center rounded-xl ${semDados ? "bg-white/5 text-mist/60" : "bg-gold/10 text-gold ring-1 ring-gold/25"}`}>
                   <Icon name={semDados ? ui.icon : "lock"} />
                 </span>
-                <p className="font-display text-lg font-semibold leading-tight">{ui.title}</p>
+                <p className="font-display text-xl font-semibold leading-tight text-ivory">{ui.title}</p>
               </div>
-              <p className={`mt-3 text-[0.95rem] leading-relaxed ${semDados ? "text-paper/60" : "text-paper/75"}`}>
-                {semDados ? <><strong className="font-semibold text-paper/80">Não existe para a sua data. </strong>{semDados}</> : LOCKED_TEXT[id]}
+              <p className={`mt-3 text-[0.95rem] leading-relaxed ${semDados ? "text-mist/80" : "text-mist"}`}>
+                {semDados ? <><strong className="font-semibold text-ivory/80">Não existe para a sua data. </strong>{semDados}</> : LOCKED_TEXT[id]}
               </p>
             </li>
           );
@@ -53,13 +55,14 @@ export function LockedChapters({ day, variant, onJoin }: Props) {
       </ul>
 
       {disponiveis > 0 && (
-        <div className="mt-8 flex flex-col gap-4 rounded-2xl bg-paper p-6 text-ink sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative mt-8 flex flex-col gap-5 rounded-2xl border border-gold/30 bg-void/60 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-display text-2xl font-semibold text-night">
-              Dia Completo · {formatBRL(priceCentsFor(plano, variant))} <span className="text-base font-normal text-ink-soft">(valor de teste)</span>
+            <p className="font-display text-3xl font-semibold text-ivory">
+              Dia Completo · <span className="brilho-ouro">{formatBRL(priceCentsFor(plano, variant))}</span>{" "}
+              <span className="font-sans text-base font-normal text-mist">(valor de teste)</span>
             </p>
-            <p className="mt-1 text-ink-soft">
-              <strong className="text-ink">A compra ainda não está aberta.</strong> Deixe seu e-mail e avisamos quando abrir. Não cobramos nada agora.
+            <p className="mt-1 text-mist">
+              <strong className="text-ivory">A compra ainda não está aberta.</strong> Deixe seu e-mail e avisamos quando abrir. Não cobramos nada agora.
             </p>
           </div>
           <button
@@ -68,7 +71,7 @@ export function LockedChapters({ day, variant, onJoin }: Props) {
               track("locked_click", variant, plano);
               onJoin(plano);
             }}
-            className="shrink-0 rounded-full bg-dawn px-6 py-3.5 font-bold text-night shadow-lg shadow-dawn/30 transition hover:brightness-105"
+            className="botao-ouro shrink-0"
           >
             Quero ser avisado
           </button>

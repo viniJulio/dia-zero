@@ -11,7 +11,8 @@ export type Quality =
   | "official" // série oficial publicada por órgão público
   | "calculated" // calculado por nós a partir de fórmulas (astronomia, aritmética de datas)
   | "estimated" // estimativa de modelo (ex.: reanálise de clima)
-  | "crowdsourced"; // registro colaborativo (Wikipédia/Wikidata)
+  | "crowdsourced" // registro colaborativo (Wikipédia/Wikidata)
+  | "symbolic"; // a posição/data é calculada, mas o SIGNIFICADO é tradição e entretenimento (astrologia, numerologia, zodíaco chinês)
 
 export interface Source {
   name: string;
@@ -24,6 +25,11 @@ export interface Source {
 
 export const CHAPTER_IDS = [
   "lua",
+  "signo",
+  "chines",
+  "numero",
+  "famosos",
+  "epoca",
   "dolar",
   "salario_minimo",
   "vida_em_numeros",
@@ -39,6 +45,11 @@ export type ChapterId = (typeof CHAPTER_IDS)[number];
 /** Capítulos de acesso livre vs. "selados" (pagos). Alinhado a apps/web/src/content.ts. */
 export const CHAPTER_TIER: Record<ChapterId, "free" | "full"> = {
   lua: "free",
+  signo: "free",
+  chines: "free",
+  numero: "free",
+  famosos: "free",
+  epoca: "free",
   clima: "free",
   dolar: "free",
   salario_minimo: "free",
@@ -155,6 +166,30 @@ export const SOURCES = {
     url: "https://power.larc.nasa.gov",
     license: "A confirmar para uso comercial (registro AWS indica CC BY 4.0)",
     attribution: "Fonte: NASA Langley Research Center POWER Project (dados MERRA-2).",
+  },
+  tradicao: {
+    name: "Tradição astrológica ocidental (texto editorial próprio)",
+    url: "https://github.com/cosinekitty/astronomy",
+    license: "Texto escrito por nós; posições astronômicas pelo Astronomy Engine (MIT)",
+    attribution: "Posições calculadas com Astronomy Engine; interpretações são tradição e entretenimento, sem comprovação científica.",
+  },
+  zodiacoChines: {
+    name: "Calendário lunissolar chinês (datas do Ano-Novo calculadas a partir das luas novas)",
+    url: "https://pt.wikipedia.org/wiki/Calend%C3%A1rio_chin%C3%AAs",
+    license: "Datas: cálculo astronômico; textos: escritos por nós",
+    attribution: "Datas do Ano-Novo Chinês conferidas por cálculo astronômico; interpretações são tradição e entretenimento.",
+  },
+  numerologia: {
+    name: "Numerologia pitagórica (redução de dígitos; texto editorial próprio)",
+    url: "https://pt.wikipedia.org/wiki/Numerologia",
+    license: "Conta aritmética; textos escritos por nós",
+    attribution: "Número calculado por redução de dígitos; interpretações são tradição e entretenimento, sem comprovação científica.",
+  },
+  pew: {
+    name: "Pew Research Center — definição de gerações",
+    url: "https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/",
+    license: "Faixas de anos de uma convenção publicada (fato, sem texto copiado)",
+    attribution: "Faixas de anos das gerações: convenção do Pew Research Center.",
   },
   wikipedia: {
     name: "Wikipédia (lista de nascimentos do dia)",

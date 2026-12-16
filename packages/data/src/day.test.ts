@@ -119,7 +119,7 @@ describe("buildDay: visitante sem compra", () => {
     const d = ok(await buildDay(base, { fetch }));
     const texto = JSON.stringify(d);
     expect(JSON.parse(texto)).toEqual(d);
-    expect(texto.length).toBeLessThan(8_000);
+    expect(texto.length).toBeLessThan(12_000);
   });
 });
 

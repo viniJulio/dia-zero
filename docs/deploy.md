@@ -19,7 +19,7 @@ Por que "inline"? Neste ambiente um proxy troca o cabeçalho `Authorization`, e 
 
 Gere um valor novo (`openssl rand -hex 32`), coloque num arquivo JSON `{"ADMIN_TOKEN":"…"}` fora do repositório e publique com `--secrets-file arquivo.json`, ou use `npx wrangler secret put ADMIN_TOKEN -c apps/api/wrangler.jsonc`.
 
-O site e a API rodam juntos num único Worker da Cloudflare, com o banco D1. Tudo cabe no plano gratuito: o pacote tem ~410 KiB compactado (limite: 3 MiB).
+O site e a API rodam juntos num único Worker da Cloudflare, com o banco D1. Tudo cabe no plano gratuito: o pacote do Worker tem ~0,9 MiB compactado (limite: 3 MiB; na variante "inline" da demonstração, ~1,4 MiB). O crescimento veio dos dados embutidos (famosos de 366 dias, ~1,4 MB de JSON).
 
 ## Duas formas de publicar
 

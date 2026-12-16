@@ -1,6 +1,7 @@
 import { SOURCES, ok, unavailable, type Chapter, type ChapterId } from "./chapter";
 import { toISODate, type YMD } from "./dates";
 import { efemerides, type EfemeridesSnapshot } from "./efemerides";
+import { famososDoDia, type Famoso, type FamososSnapshot } from "./famosos";
 import { describeFailure, fetchJson, type NetDeps } from "./net";
 
 /**
@@ -192,27 +193,43 @@ function planoB(
 
 /* ---------- Capítulos ---------- */
 
+function famosoParaItem(f: Famoso): Item {
+  return { id: f.id, nome: f.nome, descricao: f.descricao, idiomas: f.verbetes, url: f.url, ano: f.ano };
+}
+
+/**
+ * Plano B de "nascidos no mesmo dia": quem faz aniversário no mesmo dia e mês, em outros anos, a partir do snapshot de
+ * famosos (Wikidata, CC0; 366 dias). Sem rede.
+ */
+function planoBNascidos(date: YMD, snap?: FamososSnapshot): Chapter<ListasPorLugar> {
+  const lista = famososDoDia(date, snap);
+  const noBrasil = lista.filter((f) => f.brasileiro).slice(0, 3).map(famosoParaItem);
+  const noMundo = lista.filter((f) => !f.brasileiro).slice(0, 5).map(famosoParaItem);
+  if (noBrasil.length === 0 && noMundo.length === 0) {
+    return unavailable("mesmo_dia", "Não encontramos pessoas com verbete que façam aniversário neste dia.", [SOURCES.wikidata]);
+  }
+  return ok(
+    "mesmo_dia",
+    "crowdsourced",
+    { data: toISODate(date), modo: "mesmo_dia_do_ano", noBrasil, noMundo },
+    [SOURCES.wikidata],
+    [
+      "Ninguém com verbete nasceu exatamente nesta data (só dia e mês iguais, em outros anos). Lista colaborativa do Wikidata; a ordem é pelo número de edições da Wikipédia em que a pessoa tem verbete, o que mede alcance e não mérito.",
+    ],
+  );
+}
+
 /**
  * "Nascidos no mesmo dia": pessoas com verbete que nasceram na mesma data completa (dia, mês e ano).
  * Se não houver ninguém (comum para nascidos depois de ~2005), mostra quem faz aniversário no mesmo dia e mês.
  */
-export async function mesmoDia(date: YMD, deps: NetDeps = {}, snapEfemerides?: EfemeridesSnapshot): Promise<Chapter<ListasPorLugar>> {
+export async function mesmoDia(date: YMD, deps: NetDeps = {}, snapFamosos?: FamososSnapshot): Promise<Chapter<ListasPorLugar>> {
   const r = await twoLists(
     (brazil) => personQuery(date, brazil ? { brazil, minSitelinks: 3, limit: 4 } : { brazil, minSitelinks: 10, limit: 5 }),
     deps,
   );
   const nenhum = r.noBrasil.length === 0 && r.noMundo.length === 0;
-  if (nenhum && r.failures.length === 0) {
-    return planoB(
-      "mesmo_dia",
-      "births",
-      date,
-      { brasil: 3, mundo: 5 },
-      "Não encontramos pessoas com verbete que façam aniversário neste dia.",
-      "Ninguém com verbete nasceu exatamente nesta data (só dia e mês iguais, em outros anos). Lista colaborativa da Wikipédia; a ordem é pelo número de idiomas em que a pessoa tem verbete, o que mede alcance e não mérito.",
-      snapEfemerides,
-    );
-  }
+  if (nenhum && r.failures.length === 0) return planoBNascidos(date, snapFamosos);
   return assemble(
     "mesmo_dia",
     date,

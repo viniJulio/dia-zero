@@ -17,3 +17,4 @@ dist/
 coverage/
 dist-preview/
 apps/api/.generated/
+packages/data/scripts/.cache-ocupacoes.json

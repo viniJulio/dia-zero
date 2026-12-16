@@ -10,13 +10,18 @@ Cada capítulo tem uma regra de cobertura. Quando a data de nascimento está for
 |---|---|---|---|
 | Lua, dia da semana, mapa do céu | Cálculo local (`astronomy-engine`) | Qualquer data | Sem dados de terceiros (biblioteca MIT) |
 | Vida em números | Cálculo local | Qualquer data | — |
+| **Signo (Sol e Lua), ascendente e meio do céu** | Cálculo local (`astronomy-engine`) + textos próprios | Qualquer data (ascendente só com hora e cidade) | Cálculo: biblioteca MIT · textos: autoria própria (tradição, sem comprovação científica) |
+| **Signo chinês** | Datas do Ano-Novo Chinês calculadas das luas novas (tabela 1899–2101) + textos próprios | Qualquer data de 1900 em diante | Autoria própria |
+| **Número da vida (numerologia)** | Redução de dígitos (aritmética) + textos próprios | Qualquer data | Autoria própria |
+| **Quem faz aniversário com você** | Wikidata (**snapshot** de 366 dias, por área) | Qualquer dia e mês (pessoas nascidas de 1700 a 2012) | CC0 |
+| **Época: presidente, geração, Copas do Mundo** | Wikidata (**snapshot**: presidentes e Copas) + faixas de geração do Pew Research Center | Presidentes de 1889 em diante; Copas de 1930 em diante; gerações por ano | CC0 (Wikidata) · faixas de geração: fato publicado, citado |
 | Dólar | BCB SGS série 1 (diário, **snapshot**) + média mensal do Ipeadata (`BM12_ERV12`) antes de 1984 | Diário: **28/11/1984** em diante. Média do mês: **mai/1970** a nov/1984 | ODbL (BCB) · Ipeadata **pendente** |
 | Salário mínimo (nominal e **real**) | IPEA `MTE12_SALMIN12` e `GAC12_SALMINRE12` (**snapshot**) | **jul/1940** em diante (mensal); na moeda da época a partir de mai/1970 | **Pendente** (indício de CC BY 2.5 BR) |
 | Poder de compra (R$ de hoje) | IPEA `PRECOS12_IPCA12` (IPCA, **snapshot**) | **jul/1994** em diante (Plano Real) | **Pendente** (IPCA é do IBGE) |
 | Nome na década | IBGE Nomes v3 (Censo 2022), top 1.000 por década (**snapshot**) | Nascidos de **1930** em diante | **Pendente** (portal em CC BY-ND 3.0 BR) |
 | Clima | NASA POWER (reanálise MERRA-2), **ao vivo** | **01/01/1981** em diante, até ~4 dias atrás | **Pendente** (sem declaração explícita de uso comercial) |
-| Nascidos no mesmo dia | Wikidata, data exata, **ao vivo** (CC0). Plano B: efemérides da Wikipédia (**snapshot**) | Datas completas; plano B para qualquer dia/mês | CC0 (Wikidata) · CC BY-SA (Wikipédia) |
-| Evento marcante do dia | Wikidata, data exata (P585/P580), **ao vivo**. Plano B: efemérides (**snapshot**) | Datas com evento notável; plano B para qualquer dia/mês | CC0 · CC BY-SA |
+| Nascidos no mesmo dia (pago) | Wikidata, data exata, **ao vivo** (CC0). Plano B: o snapshot de famosos (mesmo dia e mês, outros anos) | Datas completas; plano B para qualquer dia/mês | CC0 |
+| Evento marcante do dia (pago) | Wikidata, data exata (P585/P580), **ao vivo**. Plano B: efemérides da Wikipédia (**snapshot**, ainda incompleto: 4 de 366 dias) | Datas com evento notável; plano B para qualquer dia/mês | CC0 · CC BY-SA |
 | Município → coordenadas | **Sede** do município (Wikidata, ligada ao código IBGE); se faltar, centroide da malha do IBGE (**snapshot**) | 5.570 municípios (1 de 5.571 do IBGE fica de fora: ainda não está na malha do Censo 2022) | CC0 (Wikidata) · IBGE **pendente** |
 
 **Descartado:** Open-Meteo — o plano gratuito é [só não comercial](https://open-meteo.com/en/terms), recusou nossa chamada com *429 (limite diário)*, e o histórico exige plano pago (a partir de ~US$ 29–99/mês, a confirmar).
@@ -72,12 +77,22 @@ Os dados que mudam devagar ficam **dentro do repositório** (`packages/data/src/
 | Dólar (BCB + Ipeadata mensal), salário mínimo, IPCA | `NODE_USE_ENV_PROXY=1 npm run refresh:econ -w @diazero/data` | todo mês (as séries são mensais) | ~20 s |
 | Nomes (IBGE, top 1.000 por década) | `npm run refresh:nomes -w @diazero/data` | quando o IBGE publicar novo censo | ~3 min |
 | Municípios (IBGE + Wikidata) | `npm run refresh:municipios -w @diazero/data` | raramente (criação de municípios) | ~2 min |
+| Famosos do dia (Wikidata; por dia: top do mundo + top do Brasil, com área) | `NODE_USE_ENV_PROXY=1 npm run refresh:famosos -w @diazero/data` (opções: `FAMOSOS_DE`, `FAMOSOS_ATE`, `FAMOSOS_ARQUIVO` para dividir o trabalho; `-- 03-15` mostra um dia sem gravar) | quase nunca (as biografias mudam pouco) | ~1 min por dia (366 dias); **retomável**; respeita o limite do Wikidata (espera e tenta de novo em 429) |
+| Presidentes e Copas do Mundo (Wikidata) | `NODE_USE_ENV_PROXY=1 npm run refresh:epoca -w @diazero/data` | a cada eleição / Copa | ~10 s |
 | Efemérides (Wikipédia + Wikidata) | `WIKIMEDIA_UA="App/1.0 (contato)" npm run refresh:efemerides -w @diazero/data` | quase nunca (o conteúdo muda pouco) | depende do limite da Wikimedia; **retomável** |
 
 `NODE_USE_ENV_PROXY=1` só é necessário atrás de proxy (como no ambiente em nuvem). Depois de atualizar, rode `npm test`: os testes de integridade recusam arquivo vazio, quebrado ou fora de ordem.
 
 Verificação ao vivo das fontes que **não** são snapshot (clima e Wikidata): `npm run live-check -w @diazero/data`.
 Cobertura por década: `npm run coverage -w @diazero/data` (gera [cobertura.md](cobertura.md)).
+
+## Astrologia, signo chinês e numerologia: como tratamos
+
+São **tradição e entretenimento**, sem comprovação científica, e o site diz isso em cada cartão (selo "Cálculo + tradição" e nota de rodapé). Separamos sempre duas coisas:
+
+- **O que é calculado** (verificável): a posição do Sol e da Lua na eclíptica, o signo que ela determina (inclusive o horário da troca de signo nos dias de virada), o ascendente e o meio do céu, retrogradações, eclipses, retornos de Saturno e Júpiter, as datas do Ano-Novo Chinês e a redução numerológica.
+- **O que é texto** (editorial próprio): o significado de cada signo, animal, elemento e número. Escrito por nós, em linguagem de tradição ("a tradição descreve…"), **sem previsões, sem promessas e sem aconselhamento** (saúde, dinheiro, relacionamento).
+- Curiosidade verificável: o Sol de quem nasceu em certa data pode estar **numa constelação diferente do signo** (precessão dos equinócios). Mostramos isso como fato astronômico.
 
 ## Regras do projeto para dados
 

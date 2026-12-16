@@ -1,7 +1,7 @@
 # Dia Zero *(nome provisório)*
 
-> **O primeiro dia da sua história, em dados.**
-> Informe data e cidade de nascimento e descubra a lua, o clima, o dólar, o salário mínimo e os números do dia em que você nasceu — uma parte grátis, outra para guardar e presentear.
+> **O dia em que você nasceu, nas estrelas e nos números.**
+> Informe data e cidade de nascimento e descubra o signo, a Lua, o animal chinês, os famosos que nasceram no seu dia, o dólar, o salário mínimo, o clima e os números do dia em que você nasceu — uma parte grátis, outra para guardar e presentear.
 
 Produto inspirado em uma ideia existente, com implementação, conteúdo e identidade próprios e foco no mercado brasileiro (português, reais, Pix).
 
@@ -12,11 +12,12 @@ Produto inspirado em uma ideia existente, com implementação, conteúdo e ident
 | **0 — Validação** (site de lista de espera + teste de preço) | ✅ **Pronta** — veja [docs/etapa-0.md](docs/etapa-0.md) |
 | **1 — Motor de dados** (lua, clima, economia, nomes, eventos) | ✅ **Pronta, com pendências de validação sua** — veja [docs/etapa-1.md](docs/etapa-1.md) |
 | **2 — Experiência gratuita** (formulário, resultado, cartão para compartilhar) | ✅ **Pronta para você testar** — veja [docs/etapa-2.md](docs/etapa-2.md) |
+| **2b — Visual místico + novos capítulos** (signo, animal chinês, número da vida, famosos do dia, época) | ✅ **Pronta para você testar** — veja [docs/etapa-2b.md](docs/etapa-2b.md) |
 | 3 — Cobrança (Pix/cartão, desbloqueio, PDF) | ⏳ Próxima (depende de decisões suas) |
 | 4 — Presente, painel admin, textos legais | — |
 | 5 — Beta fechado e lançamento | — |
 
-**O que existe hoje:** o site com a **parte gratuita funcionando** (a pessoa informa data, hora opcional e cidade e vê lua, vida em números, dólar, salário mínimo e clima, cada um com fonte e rótulo de qualidade, mais um cartão para compartilhar), os capítulos pagos aparecendo **trancados**, e a lista de espera com teste de preço. **Ainda não existe** a cobrança (Etapa 3): o botão dos capítulos trancados leva à lista de espera, não a um pagamento.
+**O que existe hoje:** o site com a **parte gratuita funcionando** (a pessoa informa data, hora opcional e cidade e vê signo e Lua do nascimento, animal chinês, número da vida, famosos do mesmo dia, presidente e geração da época, lua, vida em números, dólar, salário mínimo e clima, cada um com fonte e rótulo de qualidade, mais um cartão para compartilhar), os capítulos pagos aparecendo **trancados**, e a lista de espera com teste de preço. **Ainda não existe** a cobrança (Etapa 3): o botão dos capítulos trancados leva à lista de espera, não a um pagamento.
 
 **Demonstração pública:** https://dia-zero.diazero.workers.dev — dados legais de exemplo, cadastro de e-mail desligado e fora dos buscadores. Veja [docs/deploy.md](docs/deploy.md).
 

@@ -17,7 +17,10 @@
     "live-check": "tsx scripts/live-check.ts",
     "coverage": "tsx scripts/coverage.ts",
     "refresh:efemerides": "tsx scripts/refresh-efemerides.ts",
-    "bench": "tsx scripts/bench-cpu.ts"
+    "bench": "tsx scripts/bench-cpu.ts",
+    "refresh:famosos": "tsx scripts/refresh-famosos.ts",
+    "merge:famosos": "tsx scripts/merge-famosos.ts",
+    "refresh:epoca": "tsx scripts/refresh-epoca.ts"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19"

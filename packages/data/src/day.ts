@@ -6,6 +6,9 @@ import { fusoDoMunicipio, municipioPorId, type Municipio } from "./geo";
 import { vidaEmNumeros } from "./life";
 import { nome as nomeCapitulo, PRIMEIRA_DECADA } from "./names";
 import type { NetDeps } from "./net";
+import { chines, numero, signo } from "./signo";
+import { epoca } from "./epoca";
+import { famosos } from "./famosos";
 import { clima } from "./weather";
 import { evento, mesmoDia } from "./wikidata";
 
@@ -110,6 +113,11 @@ export async function buildDay(input: DayInput, deps: NetDeps = {}): Promise<Day
   // Cada capítulo é calculado em paralelo e isolado dos demais.
   const tarefas: Record<ChapterId, () => Promise<Chapter> | Chapter> = {
     lua: () => lua({ date: birth, time, tz }),
+    signo: () => signo({ date: birth, time, tz }),
+    chines: () => chines(birth),
+    numero: () => numero(birth),
+    famosos: () => famosos(birth),
+    epoca: () => epoca(birth),
     clima: aoVivo("clima", () => clima({ date: birth, latitude: municipio.latitude, longitude: municipio.longitude, today: hoje }, deps)),
     dolar: () => dolar(birth),
     salario_minimo: () => salarioMinimo(birth),
@@ -118,7 +126,7 @@ export async function buildDay(input: DayInput, deps: NetDeps = {}): Promise<Day
     poder_de_compra: () => poderDeCompra(birth),
     evento: aoVivo("evento", () => evento(birth, deps)),
     mesmo_dia: aoVivo("mesmo_dia", () => mesmoDia(birth, deps)),
-    ceu: () => ceu({ date: birth, time, tz }),
+    ceu: () => ceu({ date: birth, time, tz, local: { latitude: municipio.latitude, longitude: municipio.longitude }, hoje: today }),
   };
 
   const entradas = await Promise.all(

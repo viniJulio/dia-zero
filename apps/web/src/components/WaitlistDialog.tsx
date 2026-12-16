@@ -71,14 +71,14 @@ export function WaitlistDialog({ open, plan, variant, onClose }: Props) {
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // clique fora do cartão
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-night/60 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-gold/30 bg-card p-0 text-ivory shadow-2xl shadow-black/70 backdrop:bg-void/75 backdrop:backdrop-blur-sm"
     >
       <div className="relative p-6 sm:p-8">
         <button
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-ink-soft transition hover:bg-ink/5"
+          className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-mist transition hover:bg-white/5"
         >
           <Icon name="close" />
         </button>
@@ -88,37 +88,37 @@ export function WaitlistDialog({ open, plan, variant, onClose }: Props) {
             <h2 id={titleId} className="pr-6 font-display text-2xl font-semibold">
               Cadastro desativado nesta demonstração
             </h2>
-            <p className="mt-2 text-ink-soft">
+            <p className="mt-2 text-mist">
               Esta é uma versão de demonstração do site: ainda não há responsável pelos dados definido, então <strong>não coletamos e-mails</strong>. Quando o
               lançamento estiver próximo, o cadastro será aberto aqui.
             </p>
-            <button type="button" onClick={onClose} className="mt-6 rounded-full bg-night px-6 py-3 font-semibold text-paper transition hover:bg-night-2">
+            <button type="button" onClick={onClose} className="botao-ouro mt-6 !px-6 !py-3">
               Entendi
             </button>
           </div>
         ) : status === "done" ? (
           <div className="py-4 text-center" role="status">
-            <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-dawn/15 text-dawn-ink">
+            <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-gold/15 text-gold">
               <Icon name="check" className="size-7" />
             </div>
             <h2 id={titleId} className="font-display text-2xl font-semibold">
               Você está na lista.
             </h2>
-            <p className="mt-2 text-ink-soft">Avisaremos neste e-mail assim que abrirmos. Obrigado por nos ajudar a decidir o que construir primeiro.</p>
+            <p className="mt-2 text-mist">Avisaremos neste e-mail assim que abrirmos. Obrigado por nos ajudar a decidir o que construir primeiro.</p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 rounded-full bg-night px-6 py-3 font-semibold text-paper transition hover:bg-night-2"
+              className="botao-ouro mt-6 !px-6 !py-3"
             >
               Fechar
             </button>
           </div>
         ) : (
           <form onSubmit={onSubmit}>
-            <h2 id={titleId} className="pr-8 font-display text-2xl font-semibold leading-tight">
+            <h2 id={titleId} className="pr-8 font-display text-3xl font-semibold leading-tight">
               {copy ? `Quero o plano ${copy.name}` : "Quero ser avisado no lançamento"}
             </h2>
-            <p className="mt-2 text-ink-soft">
+            <p className="mt-2 text-mist">
               {copy && price
                 ? `Valor de teste: ${price}. Ainda não estamos vendendo — não cobramos nada agora. Deixe seu e-mail e avisamos quando abrir.`
                 : "Deixe seu e-mail e avisamos quando abrir. Sem cartão, sem cadastro."}
@@ -140,7 +140,7 @@ export function WaitlistDialog({ open, plan, variant, onClose }: Props) {
               aria-invalid={error && status === "invalid" ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               placeholder="voce@exemplo.com"
-              className="mt-1.5 w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base outline-none transition focus:border-night-2 focus:ring-4 focus:ring-night-2/15"
+              className="campo mt-1.5 !text-base"
             />
 
             {/* Honeypot: invisível para pessoas e leitores de tela; robôs costumam preencher. */}
@@ -151,30 +151,30 @@ export function WaitlistDialog({ open, plan, variant, onClose }: Props) {
               </label>
             </div>
 
-            <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-snug text-ink-soft">
+            <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-snug text-mist">
               <input
                 type="checkbox"
                 required
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 size-5 shrink-0 accent-night"
+                className="mt-0.5 size-5 shrink-0 accent-gold"
               />
               <span>
                 {WAITLIST_CONSENT_TEXT}{" "}
-                <Link to="privacidade" className="font-semibold text-dawn-ink underline underline-offset-2">
+                <Link to="privacidade" className="font-semibold text-gold underline underline-offset-2">
                   Política de Privacidade
                 </Link>
               </span>
             </label>
 
-            <p id={errorId} role="alert" className="mt-3 min-h-5 text-sm font-medium text-dawn-ink">
+            <p id={errorId} role="alert" className="mt-3 min-h-5 text-sm font-medium text-gold">
               {error}
             </p>
 
             <button
               type="submit"
               disabled={status === "sending" || !consent}
-              className="mt-2 w-full rounded-full bg-dawn px-6 py-3.5 text-base font-bold text-night transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+              className="botao-ouro mt-2 w-full !py-3.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {status === "sending" ? "Enviando…" : "Entrar na lista"}
             </button>

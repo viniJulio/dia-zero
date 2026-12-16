@@ -91,7 +91,7 @@ describe("lua", () => {
 
 describe("mapa do céu", () => {
   it("o Sol percorre as constelações REAIS (não as datas do horóscopo)", () => {
-    const sol = (iso: string) => ceu({ date: D(iso), tz: "America/Sao_Paulo" }).data.corpos.find((c) => c.nome === "Sol");
+    const sol = (iso: string) => ceu({ date: D(iso), tz: "America/Sao_Paulo", hoje: D("2026-01-01") }).data.corpos.find((c) => c.nome === "Sol");
     expect(sol("2000-01-20")?.constelacao).toBe("Capricórnio");
     expect(sol("2000-03-25")?.constelacao).toBe("Peixes");
     expect(sol("2000-07-10")?.constelacao).toBe("Gêmeos");
@@ -101,7 +101,7 @@ describe("mapa do céu", () => {
   });
 
   it("devolve Sol, Lua e cinco planetas com longitude entre 0 e 360", () => {
-    const r = ceu({ date: D("1990-01-15"), tz: "America/Sao_Paulo" });
+    const r = ceu({ date: D("1990-01-15"), tz: "America/Sao_Paulo", hoje: D("2026-01-01") });
     expect(r.data.corpos.map((c) => c.nome)).toEqual(["Sol", "Lua", "Mercúrio", "Vênus", "Marte", "Júpiter", "Saturno"]);
     for (const c of r.data.corpos) {
       expect(c.longitudeEcliptica).toBeGreaterThanOrEqual(0);

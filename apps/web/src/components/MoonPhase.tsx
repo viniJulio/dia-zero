@@ -15,9 +15,9 @@ export function MoonPhase({ p, label, className = "size-20" }: Props) {
   const d = moonSvgPath(shape, r);
   return (
     <svg viewBox={`${-r - 2} ${-r - 2} ${2 * r + 4} ${2 * r + 4}`} className={className} role="img" aria-label={label}>
-      <circle r={r} fill="#2d2a63" />
-      {d && <path d={d} fill="#f5b94a" transform={shape.kind === "partial" && shape.mirrored ? "scale(-1 1)" : undefined} />}
-      <circle r={r} fill="none" stroke="#f5b94a" strokeOpacity={0.35} strokeWidth={1.5} />
+      <circle r={r} fill="#1d1946" />
+      {d && <path d={d} fill="#f0c36b" transform={shape.kind === "partial" && shape.mirrored ? "scale(-1 1)" : undefined} />}
+      <circle r={r} fill="none" stroke="#f0c36b" strokeOpacity={0.5} strokeWidth={1.5} />
     </svg>
   );
 }

@@ -14,9 +14,9 @@ import { Privacy } from "./pages/Privacy";
 function NotFound() {
   return (
     <main className="mx-auto max-w-xl px-5 py-24 text-center">
-      <h1 className="font-display text-4xl font-semibold text-night">Página não encontrada</h1>
-      <p className="mt-3 text-ink-soft">O endereço que você abriu não existe.</p>
-      <Link to="inicio" className="mt-6 inline-block rounded-full bg-night px-6 py-3 font-semibold text-paper">
+      <h1 className="font-display text-4xl font-semibold text-ivory">Página não encontrada</h1>
+      <p className="mt-3 text-mist">O endereço que você abriu não existe.</p>
+      <Link to="inicio" className="botao-ouro mt-6">
         Ir para o início
       </Link>
     </main>
@@ -40,11 +40,11 @@ export function App() {
 
   return (
     <>
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:font-semibold focus:text-void">
         Pular para o conteúdo
       </a>
       {DEMO && (
-        <p className="bg-sun/40 px-5 py-2 text-center text-sm font-medium text-night">
+        <p className="border-b border-gold/30 bg-gold/10 px-5 py-2 text-center text-sm font-medium text-ivory">
           <strong>Versão de demonstração.</strong> Dados de contato e de responsável são exemplos, o cadastro de e-mail está desativado e o site não aparece em
           buscadores.
         </p>

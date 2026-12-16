@@ -1,5 +1,7 @@
 import * as Astronomy from "astronomy-engine";
 import { SOURCES, ok, type ChapterOk } from "./chapter";
+import { leitura } from "./simbolos";
+import { longitudeDe, signoDaLongitude } from "./signo";
 import { toISODate, zonedToUtc, type YMD } from "./dates";
 
 /* ---------- Lua ---------- */
@@ -120,35 +122,196 @@ const BODIES: { body: Astronomy.Body; nome: string }[] = [
 
 export interface CorpoCeleste {
   nome: string;
-  /** Longitude eclíptica geocêntrica, em graus (0–360). */
+  /** Longitude eclíptica geocêntrica (zodíaco tropical, "da data"), em graus (0–360). */
   longitudeEcliptica: number;
+  /** Constelação REAL do céu (diferente do signo astrológico). */
   constelacao: string;
+  /** Signo astrológico (zodíaco tropical) e posição dentro dele. */
+  signo: string;
+  simbolo: string;
+  grau: number;
+  /** Aparentemente andando "para trás" no céu (visto da Terra) naquele dia. Sol e Lua nunca. */
+  retrogrado: boolean;
+  leitura: string;
+}
+
+export interface PontoDoMapa {
+  signo: string;
+  simbolo: string;
+  grau: number;
+  leitura: string;
+}
+
+export interface EclipseProximo {
+  tipo: "solar" | "lunar";
+  detalhe: string;
+  /** Data do máximo do eclipse (UTC, YYYY-MM-DD). */
+  data: string;
+  /** Dias entre o eclipse e o nascimento: negativo = o eclipse veio antes. */
+  dias: number;
 }
 
 export interface CeuData {
   instante: string;
   corpos: CorpoCeleste[];
+  /** Só com hora de nascimento e cidade. Sem isso, o motivo. */
+  ascendente: PontoDoMapa | null;
+  meioDoCeu: PontoDoMapa | null;
+  ascendenteIndisponivel: string | null;
+  /** Mercúrio retrógrado no nascimento é a curiosidade favorita: lista de quem estava retrógrado. */
+  retrogrados: string[];
+  eclipseMaisProximo: EclipseProximo | null;
+  retornos: {
+    /** Datas (YYYY-MM-DD) em que Saturno volta à posição do nascimento (entre ~28 e ~30 anos; pode haver 1 a 3 passagens). */
+    saturno: string[];
+    /** Próximo retorno de Júpiter depois de hoje (a cada ~12 anos). */
+    proximoJupiter: string | null;
+  };
 }
 
-export function ceu({ date, time, tz }: LuaInput): ChapterOk<CeuData> {
+export interface CeuInput extends LuaInput {
+  /** Cidade de nascimento (para o ascendente). */
+  local?: { latitude: number; longitude: number };
+  /** Hoje (YYYY-MM-DD): para o "próximo retorno de Júpiter". */
+  hoje: YMD;
+}
+
+const rad = (d: number) => (d * Math.PI) / 180;
+const deg = (r: number) => (r * 180) / Math.PI;
+const norm360 = (x: number) => ((x % 360) + 360) % 360;
+
+/** Ascendente e Meio do Céu (longitudes eclípticas), pelas fórmulas clássicas (Meeus, cap. 14). */
+export function ascendenteEMeioDoCeu(t: Astronomy.AstroTime, latitude: number, longitudeLeste: number): { asc: number; mc: number } {
+  const ramc = rad(norm360(Astronomy.SiderealTime(t) * 15 + longitudeLeste));
+  const eps = rad(Astronomy.e_tilt(t).tobl);
+  const lat = rad(latitude);
+  const asc = norm360(deg(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps)))));
+  const mc = norm360(deg(Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(eps))));
+  return { asc, mc };
+}
+
+function pontoDoMapa(nome: string, lon: number): PontoDoMapa {
+  const { signo, grau } = signoDaLongitude(lon);
+  return { signo: signo.nome, simbolo: signo.simbolo, grau, leitura: leitura(nome, signo) };
+}
+
+/** Eclipse (solar ou lunar) de máximo mais próximo do instante, até 45 dias de distância. */
+export function eclipseMaisProximo(t: Astronomy.AstroTime): EclipseProximo | null {
+  const achados: { tipo: "solar" | "lunar"; detalhe: string; peak: Date }[] = [];
+  const ini = t.AddDays(-45);
+  const limite = t.ut + 45;
+  let l = Astronomy.SearchLunarEclipse(ini);
+  for (let i = 0; i < 4 && l.peak.ut <= limite; i++) {
+    const detalhe = l.kind === Astronomy.EclipseKind.Total ? "total" : l.kind === Astronomy.EclipseKind.Partial ? "parcial" : "penumbral";
+    achados.push({ tipo: "lunar", detalhe, peak: l.peak.date });
+    l = Astronomy.NextLunarEclipse(l.peak);
+  }
+  let s = Astronomy.SearchGlobalSolarEclipse(ini);
+  for (let i = 0; i < 4 && s.peak.ut <= limite; i++) {
+    const detalhe = s.kind === Astronomy.EclipseKind.Total ? "total" : s.kind === Astronomy.EclipseKind.Annular ? "anular" : "parcial";
+    achados.push({ tipo: "solar", detalhe, peak: s.peak.date });
+    s = Astronomy.NextGlobalSolarEclipse(s.peak);
+  }
+  let melhor: (typeof achados)[number] | null = null;
+  for (const a of achados) {
+    if (Math.abs(a.peak.getTime() - t.date.getTime()) <= 45 * 86_400_000 && (!melhor || Math.abs(a.peak.getTime() - t.date.getTime()) < Math.abs(melhor.peak.getTime() - t.date.getTime()))) melhor = a;
+  }
+  if (!melhor) return null;
+  return {
+    tipo: melhor.tipo,
+    detalhe: melhor.detalhe,
+    data: melhor.peak.toISOString().slice(0, 10),
+    dias: Math.round((melhor.peak.getTime() - t.date.getTime()) / 86_400_000),
+  };
+}
+
+/** Datas (YYYY-MM-DD) em que a longitude do corpo passa por `alvo` entre `de` e `ate`, varrendo de `passoDias` em `passoDias`. */
+export function passagensPelaLongitude(body: Astronomy.Body, alvo: number, de: Astronomy.AstroTime, ate: Astronomy.AstroTime, passoDias: number): Astronomy.AstroTime[] {
+  const f = (x: Astronomy.AstroTime) => ((longitudeDe(body, x) - alvo + 540) % 360) - 180; // [-180, 180)
+  const out: Astronomy.AstroTime[] = [];
+  let a = de;
+  let fa = f(a);
+  while (a.ut < ate.ut) {
+    const b = a.AddDays(passoDias);
+    const fb = f(b);
+    // Troca de sinal perto de zero (e não o salto de 180° para -180° do outro lado do céu).
+    if (fa < 0 && fb >= 0 && fb - fa < 90) {
+      let lo = a;
+      let hi = b;
+      for (let i = 0; i < 14; i++) {
+        const m = Astronomy.MakeTime(new Date((lo.date.getTime() + hi.date.getTime()) / 2));
+        if (f(m) < 0) lo = m;
+        else hi = m;
+      }
+      out.push(hi);
+    }
+    a = b;
+    fa = fb;
+  }
+  return out;
+}
+
+const dataISO = (t: Astronomy.AstroTime) => t.date.toISOString().slice(0, 10);
+
+export function ceu({ date, time, tz, local, hoje }: CeuInput): ChapterOk<CeuData> {
   const instant = zonedToUtc(date, time?.hour ?? 12, time?.minute ?? 0, tz);
   const t = Astronomy.MakeTime(instant);
 
-  const corpos = BODIES.map(({ body, nome }) => {
+  const corpos: CorpoCeleste[] = BODIES.map(({ body, nome }) => {
+    const lon = longitudeDe(body, t);
     const vec = Astronomy.GeoVector(body, t, true);
-    const ecl = Astronomy.Ecliptic(vec);
     const eq = Astronomy.EquatorFromVector(vec);
     const c = Astronomy.Constellation(eq.ra, eq.dec);
+    const { signo, grau } = signoDaLongitude(lon);
+    const retro = body === Astronomy.Body.Sun || body === Astronomy.Body.Moon ? false : (((longitudeDe(body, t.AddDays(0.5)) - longitudeDe(body, t.AddDays(-0.5)) + 540) % 360) - 180) < 0;
     return {
       nome,
-      longitudeEcliptica: round(ecl.elon, 1),
+      longitudeEcliptica: round(lon, 1),
       constelacao: CONSTELLATIONS_PT[c.symbol] ?? c.name,
+      signo: signo.nome,
+      simbolo: signo.simbolo,
+      grau,
+      retrogrado: retro,
+      leitura: leitura(nome, signo),
     };
   });
 
-  return ok("ceu", "calculated", { instante: instant.toISOString(), corpos }, [SOURCES.astronomyEngine], [
-    "Posições astronômicas calculadas, vistas do centro da Terra. Isto não é horóscopo: as constelações são as reais do céu.",
-  ]);
+  let ascendente: PontoDoMapa | null = null;
+  let meioDoCeu: PontoDoMapa | null = null;
+  let ascendenteIndisponivel: string | null = null;
+  if (!time) ascendenteIndisponivel = "O ascendente depende da hora exata do nascimento. Informe a hora para calculá-lo.";
+  else if (!local) ascendenteIndisponivel = "O ascendente depende do local de nascimento.";
+  else {
+    const { asc, mc } = ascendenteEMeioDoCeu(t, local.latitude, local.longitude);
+    ascendente = pontoDoMapa("Ascendente", asc);
+    meioDoCeu = pontoDoMapa("Meio do Céu", mc);
+  }
+
+  const natalSaturno = longitudeDe(Astronomy.Body.Saturn, t);
+  const saturno = passagensPelaLongitude(Astronomy.Body.Saturn, natalSaturno, t.AddDays(365.25 * 27.5), t.AddDays(365.25 * 31), 7).map(dataISO);
+  const hojeT = Astronomy.MakeTime(new Date(Date.UTC(hoje.y, hoje.m - 1, hoje.d)));
+  const natalJupiter = longitudeDe(Astronomy.Body.Jupiter, t);
+  const proxJ = passagensPelaLongitude(Astronomy.Body.Jupiter, natalJupiter, hojeT, hojeT.AddDays(365.25 * 12.5), 10)[0];
+
+  return ok(
+    "ceu",
+    "symbolic",
+    {
+      instante: instant.toISOString(),
+      corpos,
+      ascendente,
+      meioDoCeu,
+      ascendenteIndisponivel,
+      retrogrados: corpos.filter((c) => c.retrogrado).map((c) => c.nome),
+      eclipseMaisProximo: eclipseMaisProximo(t),
+      retornos: { saturno, proximoJupiter: proxJ ? dataISO(proxJ) : null },
+    },
+    [SOURCES.astronomyEngine, SOURCES.tradicao],
+    [
+      "Posições astronômicas calculadas, vistas do centro da Terra. Os signos usam o zodíaco tropical (o dos horóscopos); as constelações são as do céu de verdade, e por isso diferem.",
+      "As interpretações são tradição astrológica e entretenimento, sem comprovação científica.",
+    ],
+  );
 }
 
 /* ---------- helpers ---------- */

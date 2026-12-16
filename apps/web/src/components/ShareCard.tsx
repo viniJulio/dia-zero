@@ -67,24 +67,25 @@ export function ShareCard({ day, primeiroNome, variant }: Props) {
     navigator.canShare({ files: [new File([estado.blob], "meu-dia.png", { type: "image/png" })] });
 
   return (
-    <section aria-labelledby="titulo-cartao" className="rounded-3xl bg-paper-2 p-6 sm:p-8">
+    <section aria-labelledby="titulo-cartao" className="cartao p-6 sm:p-8">
       <div className="grid items-center gap-8 md:grid-cols-[minmax(0,340px)_1fr]">
-        <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-2xl bg-night shadow-xl shadow-night/20" style={{ aspectRatio: "1080 / 1350" }}>
+        <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-2xl bg-void shadow-[0_30px_80px_-30px_rgba(157,125,255,0.6)] ring-1 ring-gold/30" style={{ aspectRatio: "1080 / 1350" }}>
           {estado.fase === "pronto" && <img src={estado.dataUrl} alt={alt} className="size-full object-cover" />}
-          {estado.fase === "gerando" && <p className="grid size-full place-items-center text-sm text-paper/70">Desenhando o cartão…</p>}
-          {estado.fase === "erro" && <p className="grid size-full place-items-center p-6 text-center text-sm text-paper/70">Não foi possível desenhar o cartão neste navegador.</p>}
+          {estado.fase === "gerando" && <p className="grid size-full place-items-center text-sm text-ivory/70">Desenhando o cartão…</p>}
+          {estado.fase === "erro" && <p className="grid size-full place-items-center p-6 text-center text-sm text-ivory/70">Não foi possível desenhar o cartão neste navegador.</p>}
         </div>
         <div>
-          <h2 id="titulo-cartao" className="font-display text-3xl font-semibold tracking-tight text-night">
+          <p className="rotulo">Para compartilhar</p>
+          <h2 id="titulo-cartao" className="titulo mt-2 text-4xl">
             Um cartão para compartilhar
           </h2>
-          <p className="mt-3 max-w-md text-ink-soft">
-            Gerado aqui, no seu navegador: a imagem não passa pelos nossos servidores. Ele mostra a data, a lua e alguns números do seu dia. A cidade e a hora
+          <p className="mt-3 max-w-md text-mist">
+            Gerado aqui, no seu navegador: a imagem não passa pelos nossos servidores. Ele mostra a data, a lua, o seu signo e o seu animal chinês. A cidade e a hora
             ficam de fora.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             {podeCompartilhar && (
-              <button type="button" onClick={compartilhar} className="rounded-full bg-night px-6 py-3 font-semibold text-paper transition hover:bg-night-2">
+              <button type="button" onClick={compartilhar} className="botao-ouro !px-6 !py-3">
                 Compartilhar
               </button>
             )}
@@ -93,15 +94,15 @@ export function ShareCard({ day, primeiroNome, variant }: Props) {
                 type="button"
                 onClick={baixar}
                 disabled={estado.fase !== "pronto"}
-                className="rounded-full border border-night px-6 py-3 font-semibold text-night transition hover:bg-night hover:text-paper disabled:opacity-50"
+                className="botao-fantasma !px-6 !py-3 disabled:opacity-50"
               >
                 Baixar imagem
               </button>
             )}
           </div>
-          {PREVIEW && <p className="mt-3 text-sm text-ink-soft">Nesta prévia o download é bloqueado pelo navegador. No site, aparece o botão “Baixar imagem”. Aqui, você pode salvar a imagem com o botão direito (ou segurando o dedo sobre ela).</p>}
+          {PREVIEW && <p className="mt-3 text-sm text-mist">Nesta prévia o download é bloqueado pelo navegador. No site, aparece o botão “Baixar imagem”. Aqui, você pode salvar a imagem com o botão direito (ou segurando o dedo sobre ela).</p>}
           {aviso && (
-            <p role="status" className="mt-3 text-sm text-dawn-ink">
+            <p role="status" className="mt-3 text-sm text-gold">
               {aviso}
             </p>
           )}

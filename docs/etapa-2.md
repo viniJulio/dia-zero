@@ -16,7 +16,7 @@ Transformar o motor de dados (Etapa 1) em algo que uma pessoa usa: informar data
 - **Métricas anônimas novas** (`day_generated`, `locked_click`, `card_shared`) em `/api/admin/stats`.
 - **Prévia navegável** do site inteiro numa página só (veja abaixo).
 
-Telas em [docs/telas](telas): formulário, resultado de 1990 (desktop) e resultado de 1925 no celular (com capítulos que não existem para a data).
+Telas em [docs/telas](telas): início, formulário, resultado de 1990 (desktop) e resultado de 1925 no celular (com capítulos que não existem para a data). As capturas foram atualizadas na [Etapa 2b](etapa-2b.md) (novo visual).
 
 ## Privacidade (o que mudou)
 

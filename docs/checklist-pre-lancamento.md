@@ -26,6 +26,8 @@ Endereço: https://dia-zero.diazero.workers.dev (veja [deploy.md](deploy.md)). P
 ## Dados e licenças (Etapa 1)
 
 - [ ] **Definir o contato do app para a Wikimedia** e configurar `WIKIMEDIA_UA` no Worker (`wrangler secret put WIKIMEDIA_UA` ou variável) e ao rodar `refresh:efemerides`. Ex.: `NomeDoApp/1.0 (https://seu-site ou contato@seu-dominio)`.
+- [ ] **Famosos do dia:** revisar uma amostra de dias (`npm run refresh:famosos -w @diazero/data -- 03-15` mostra um dia sem gravar) e decidir se alguma pessoa ou descrição não deve aparecer. A lista é automática (Wikidata); a classificação por área é por regra e pode errar em casos de borda. Há link de correção? (Wikidata é editável por qualquer pessoa.)
+- [ ] **Textos de astrologia/signo chinês/numerologia:** reler o tom (tradição, entretenimento, sem previsão) e, se possível, uma segunda pessoa revisar. Texto sobre saúde, dinheiro ou relacionamentos **não deve existir**.
 - [ ] Concluir o snapshot de efemérides (`npm run refresh:efemerides`, retomável) e conferir `diasCobertos` = 366.
 - [ ] **NASA POWER:** pedir confirmação de uso comercial a larc-power-project@mail.nasa.gov (guardar a resposta) e manter o crédito na tela.
 - [ ] **Ipeadata (IPEA):** confirmar a licença (indício de CC BY 2.5 BR) e citar as fontes originais (Ministério da Economia, Banco Central, IBGE).
@@ -35,6 +37,7 @@ Endereço: https://dia-zero.diazero.workers.dev (veja [deploy.md](deploy.md)). P
 - [ ] **Revisão jurídica da Política de Privacidade** atualizada na Etapa 2 (agora o servidor recebe data, cidade e hora para montar o dia; a NASA recebe data e coordenadas do centro da cidade). O texto afirma que nada disso é gravado: confirmar que a hospedagem (logs da Cloudflare, `observability`) realmente não registra o corpo dos pedidos antes de publicar.
 - [ ] Testar **leitor de tela** (VoiceOver/TalkBack) no formulário e na busca de cidade, e o contraste dos textos sobre o fundo escuro.
 - [ ] Combinar a **rotina de atualização mensal** dos dados (`refresh:econ`) e quem faz.
+- [ ] **CPU dos capítulos pagos:** o mapa astral completo (retornos de Saturno e Júpiter, eclipses) gasta ~14 ms em Node, acima do limite gratuito de 10 ms por requisição. Antes da Etapa 3, escolher: plano pago (US$ 5/mês), calcular no navegador ou usar passos maiores na busca. Os capítulos gratuitos novos gastam < 1 ms.
 - [ ] Medir o **CPU real** no Cloudflare depois do primeiro deploy (painel do Worker): a 1ª requisição de uma instância nova ficou perto do limite gratuito de 10 ms na medição local. Se passar, as saídas são o plano pago (US$ 5/mês) ou calcular a lua no navegador.
 
 ## Infraestrutura

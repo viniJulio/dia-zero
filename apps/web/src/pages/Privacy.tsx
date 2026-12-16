@@ -5,8 +5,8 @@ import { DEMO } from "../lib/env";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="font-display text-2xl font-semibold text-night">{title}</h2>
-      <div className="mt-3 space-y-3 leading-relaxed text-ink-soft">{children}</div>
+      <h2 className="font-display text-3xl font-semibold text-ivory">{title}</h2>
+      <div className="mt-3 space-y-3 leading-relaxed text-mist">{children}</div>
     </section>
   );
 }
@@ -20,7 +20,7 @@ export function Privacy() {
   const contact = DEMO ? (
     <strong>contato@example.com (e-mail de exemplo: não recebe mensagens)</strong>
   ) : BRAND.contactEmail ? (
-    <a className="font-semibold text-dawn-ink underline" href={`mailto:${BRAND.contactEmail}`}>
+    <a className="font-semibold text-gold underline" href={`mailto:${BRAND.contactEmail}`}>
       {BRAND.contactEmail}
     </a>
   ) : (
@@ -29,8 +29,8 @@ export function Privacy() {
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-14">
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-night sm:text-5xl">Política de Privacidade</h1>
-      <p className="mt-3 text-sm text-ink-soft">Atualizada em 16 de dezembro de 2026</p>
+      <h1 className="titulo text-5xl sm:text-6xl">Política de Privacidade</h1>
+      <p className="mt-3 text-sm text-mist">Atualizada em 16 de dezembro de 2026</p>
 
       <Section title="Quem somos">
         <p>

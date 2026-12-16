@@ -9,7 +9,7 @@
 export const BRAND = {
   name: "Dia Zero",
   /** Frase curta usada em título e compartilhamento. */
-  tagline: "O primeiro dia da sua história, em dados.",
+  tagline: "O dia em que você nasceu, nas estrelas e nos números.",
   /** Endereço público do site (sem barra final). Preencher quando houver domínio. */
   siteUrl: "",
   /** E-mail de contato / exclusão de dados (LGPD). OBRIGATÓRIO antes de publicar. */

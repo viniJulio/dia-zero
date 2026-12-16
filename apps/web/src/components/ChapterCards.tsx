@@ -1,46 +1,71 @@
-import type { Chapter, ChapterOk, ChapterUnavailable, ClimaData, DolarData, LuaData, Quality, SalarioData, VidaData } from "@diazero/data";
+import type {
+  Categoria,
+  Chapter,
+  ChapterOk,
+  ChapterUnavailable,
+  ChinesData,
+  ClimaData,
+  DolarData,
+  EpocaData,
+  FamososData,
+  LuaData,
+  NumeroData,
+  Quality,
+  SalarioData,
+  SignoData,
+  VidaData,
+} from "@diazero/data";
 import type { ReactNode } from "react";
 import { CHAPTER_UI } from "../content";
 import { capitalizar, dataCurta, mesPorExtenso, numero, reais, valorNaMoeda } from "../lib/format";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { MoonPhase } from "./MoonPhase";
 
-/** Rótulo de qualidade: o usuário precisa saber se o dado é medido, calculado ou estimado. */
+/** Rótulo de qualidade: o usuário precisa saber se o dado é medido, calculado, estimado ou tradição. */
 const QUALIDADE: Record<Quality, { rotulo: string; ajuda: string; classe: string }> = {
-  official: { rotulo: "Dado oficial", ajuda: "Série publicada por um órgão público.", classe: "bg-night/10 text-night" },
-  calculated: { rotulo: "Calculado", ajuda: "Calculado por nós com fórmulas conhecidas.", classe: "bg-night/10 text-night" },
-  estimated: { rotulo: "Estimativa", ajuda: "Estimativa de modelo, não uma medição do local.", classe: "bg-sun/40 text-night" },
-  crowdsourced: { rotulo: "Colaborativo", ajuda: "Registro feito por voluntários (Wikipédia).", classe: "bg-sun/40 text-night" },
+  official: { rotulo: "Dado oficial", ajuda: "Série publicada por um órgão público.", classe: "border-aurora/40 bg-aurora/10 text-aurora" },
+  calculated: { rotulo: "Calculado", ajuda: "Calculado por nós com fórmulas conhecidas.", classe: "border-violet/40 bg-violet/10 text-violet" },
+  estimated: { rotulo: "Estimativa", ajuda: "Estimativa de modelo, não uma medição do local.", classe: "border-gold/40 bg-gold/10 text-gold" },
+  crowdsourced: { rotulo: "Colaborativo", ajuda: "Registro feito por voluntários (Wikipédia e Wikidata).", classe: "border-gold/40 bg-gold/10 text-gold" },
+  symbolic: {
+    rotulo: "Cálculo + tradição",
+    ajuda: "A posição ou a data é calculada; o significado vem da tradição e é entretenimento, sem comprovação científica.",
+    classe: "border-rose/40 bg-rose/10 text-rose",
+  },
 };
 
-function Destaque({ children }: { children: ReactNode }) {
-  return <p className="font-display text-4xl font-semibold leading-tight tracking-tight text-night sm:text-[2.6rem]">{children}</p>;
+function Destaque({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <p className={`titulo text-4xl sm:text-[2.7rem] ${className}`}>{children}</p>;
 }
 
-function Linha({ children }: { children: ReactNode }) {
-  return <p className="mt-1.5 leading-relaxed text-ink-soft">{children}</p>;
+function Linha({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <p className={`mt-2 leading-relaxed text-mist ${className}`}>{children}</p>;
 }
 
-function Casca({ cap, children }: { cap: ChapterOk; children: ReactNode }) {
+function Chip({ children }: { children: ReactNode }) {
+  return <span className="rounded-full border border-gold/25 bg-white/5 px-3 py-1 text-sm text-ivory">{children}</span>;
+}
+
+function Casca({ cap, children, largo = false }: { cap: ChapterOk; children: ReactNode; largo?: boolean }) {
   const ui = CHAPTER_UI[cap.id];
   const q = QUALIDADE[cap.quality];
   return (
-    <article className="flex flex-col rounded-2xl border border-ink/10 bg-white p-6" aria-labelledby={`cap-${cap.id}`}>
-      <header className="flex items-start justify-between gap-3">
+    <article className={`cartao flex flex-col p-6 sm:p-7 ${largo ? "md:col-span-2" : ""}`} aria-labelledby={`cap-${cap.id}`}>
+      <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-dawn/15 text-dawn-ink">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold/10 text-gold ring-1 ring-gold/25">
             <Icon name={ui.icon} />
           </span>
-          <h3 id={`cap-${cap.id}`} className="font-display text-xl font-semibold text-night">
+          <h3 id={`cap-${cap.id}`} className="font-display text-2xl font-semibold leading-tight text-ivory">
             {ui.title}
           </h3>
         </div>
-        <span title={q.ajuda} className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${q.classe}`}>
+        <span title={q.ajuda} className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${q.classe}`}>
           {q.rotulo}
         </span>
       </header>
       <div className="mt-5 flex-1">{children}</div>
-      <footer className="mt-5 border-t border-ink/10 pt-4 text-sm text-ink-soft">
+      <footer className="mt-6 border-t border-gold/15 pt-4 text-sm text-mist">
         {cap.notes.length > 0 && (
           <ul className="mb-2 space-y-1">
             {cap.notes.map((n) => (
@@ -49,11 +74,11 @@ function Casca({ cap, children }: { cap: ChapterOk; children: ReactNode }) {
           </ul>
         )}
         <p>
-          <span className="font-semibold text-ink">Fonte: </span>
+          <span className="font-semibold text-ivory">Fonte: </span>
           {cap.sources.map((s, i) => (
             <span key={s.name}>
               {i > 0 && "; "}
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-gold">
                 {s.name}
               </a>
             </span>
@@ -64,14 +89,276 @@ function Casca({ cap, children }: { cap: ChapterOk; children: ReactNode }) {
   );
 }
 
-/* ---------- conteúdo de cada capítulo ---------- */
+/* ---------- signo ---------- */
+
+function GlifoDoSigno({ simbolo, className = "size-32 text-7xl" }: { simbolo: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`glifo relative grid shrink-0 place-items-center rounded-full text-gold ring-1 ring-gold/40 ${className}`}
+      style={{ backgroundImage: "radial-gradient(circle at 30% 25%, rgba(157,125,255,0.45), rgba(21,18,47,0.9) 70%)", boxShadow: "0 0 40px -6px rgba(157,125,255,0.55)" }}
+    >
+      {simbolo}
+    </span>
+  );
+}
+
+function Signo({ d }: { d: SignoData }) {
+  const s = d.solar.signo;
+  const incerto = d.solar.incerto && d.solar.mudancaNoDia;
+  const alt = d.solar.alternativa;
+  const lua = d.lua;
+  return (
+    <div>
+      {incerto && alt && (
+        <p role="note" className="mb-5 rounded-xl border border-gold/35 bg-gold/10 px-4 py-3 text-sm text-ivory">
+          <strong className="text-gold">Dia de virada.</strong> Neste dia o Sol passou de {d.solar.mudancaNoDia!.de.nome} para {d.solar.mudancaNoDia!.para.nome} às{" "}
+          {d.solar.mudancaNoDia!.horaLocal} (horário local). Sem a hora do seu nascimento, não dá para saber qual é o seu. Mostramos {s.nome} (meio-dia) e,
+          abaixo, também {alt.nome}.
+        </p>
+      )}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <GlifoDoSigno simbolo={s.simbolo} />
+        <div className="min-w-0">
+          <p className="rotulo">Sol em</p>
+          <Destaque className="mt-1">
+            <span className="brilho-ouro">{s.nome}</span>
+            <span className="ml-3 font-sans text-lg font-medium text-mist">{String(d.solar.grau).replace(".", ",")}°</span>
+          </Destaque>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            <li><Chip>Elemento {s.elemento}</Chip></li>
+            <li><Chip>{s.modalidade}</Chip></li>
+            <li><Chip>Regente: {s.regente}</Chip></li>
+            <li><Chip>No Brasil, o Sol está em {s.nome} no {s.estacaoNoBrasil}</Chip></li>
+          </ul>
+        </div>
+      </div>
+      <p className="mt-5 text-lg leading-relaxed text-ivory/90">{s.perfil}</p>
+      <dl className="mt-4 grid gap-3 text-[0.97rem] sm:grid-cols-2">
+        <div className="rounded-xl bg-white/5 p-4">
+          <dt className="rotulo text-[0.65rem]">Dom</dt>
+          <dd className="mt-1 text-ivory">{s.dom}</dd>
+        </div>
+        <div className="rounded-xl bg-white/5 p-4">
+          <dt className="rotulo text-[0.65rem]">Aprendizado</dt>
+          <dd className="mt-1 text-ivory">{s.desafio}</dd>
+        </div>
+      </dl>
+
+      {incerto && alt && (
+        <div className="mt-4 rounded-xl border border-gold/25 p-4">
+          <p className="flex items-center gap-3">
+            <span aria-hidden="true" className="glifo text-3xl text-gold">{alt.simbolo}</span>
+            <span className="font-display text-2xl font-semibold text-ivory">Ou {alt.nome}</span>
+          </p>
+          <p className="mt-2 text-mist">{alt.perfil}</p>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-4 border-t border-gold/15 pt-6 md:grid-cols-2">
+        <div>
+          <p className="rotulo">Lua em</p>
+          <p className="mt-1 flex items-center gap-3 font-display text-3xl font-semibold text-ivory">
+            <span aria-hidden="true" className="glifo text-3xl text-gold">{lua.signo.simbolo}</span>
+            {lua.incerto && lua.mudancaNoDia ? `${lua.mudancaNoDia.de.nome} ou ${lua.mudancaNoDia.para.nome}` : lua.signo.nome}
+          </p>
+          <p className="mt-2 text-mist">
+            {lua.incerto && lua.mudancaNoDia
+              ? `A Lua passou de ${lua.mudancaNoDia.de.nome} para ${lua.mudancaNoDia.para.nome} às ${lua.mudancaNoDia.horaLocal} (horário local). Com a hora do nascimento, dá para saber qual vale.`
+              : lua.leitura}
+          </p>
+        </div>
+        <div className="rounded-xl bg-violet/10 p-4 ring-1 ring-violet/25">
+          <p className="rotulo text-violet">Curiosidade</p>
+          <p className="mt-2 text-[0.97rem] leading-relaxed text-ivory/90">
+            {d.constelacaoDiferente ? (
+              <>
+                O seu signo é {s.nome}, mas no céu de verdade o Sol estava na constelação de <strong>{d.constelacaoDoSol}</strong>. Os signos foram
+                desenhados há mais de dois mil anos e, de lá para cá, o céu “escorregou” (precessão dos equinócios).
+              </>
+            ) : (
+              <>
+                Hoje é raro, mas no seu nascimento o Sol estava mesmo na constelação de <strong>{d.constelacaoDoSol}</strong>, a mesma do seu signo.
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- animal chinês ---------- */
+
+function Chines({ d }: { d: ChinesData }) {
+  return (
+    <div>
+      <p className="rotulo">{d.polaridade} · ano lunar {d.anoLunar}</p>
+      <Destaque className="mt-1">
+        <span className="brilho-ouro">{d.animal.nome}</span> <span className="italic text-ivory">de {d.elemento.nome}</span>
+      </Destaque>
+      <p className="mt-4 leading-relaxed text-ivory/90">{d.animal.texto}</p>
+      <Linha>{d.elemento.texto}</Linha>
+      <Linha>O ano lunar {d.anoLunar} começou em {dataCurta(d.anoNovo)}, o Ano-Novo Chinês.</Linha>
+    </div>
+  );
+}
+
+/* ---------- número da vida ---------- */
+
+function Numero({ d }: { d: NumeroData }) {
+  return (
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+      <span
+        className="grid size-28 shrink-0 place-items-center rounded-2xl font-display text-7xl font-semibold text-gold ring-1 ring-gold/40"
+        style={{ backgroundImage: "radial-gradient(circle at 30% 25%, rgba(157,125,255,0.35), rgba(21,18,47,0.9) 70%)" }}
+        aria-label={`Número ${d.numero}`}
+      >
+        {d.numero}
+      </span>
+      <div>
+        <p className="rotulo">{d.mestre ? "Caminho de vida · número mestre" : "Caminho de vida"}</p>
+        <Destaque className="mt-1">{d.titulo.replace(/ \(número mestre\)/, "")}</Destaque>
+        <p className="mt-3 leading-relaxed text-ivory/90">{d.texto}</p>
+        <details className="mt-4 text-sm text-mist">
+          <summary className="cursor-pointer font-semibold text-gold">Ver a conta</summary>
+          <ul className="mt-2 space-y-1">
+            {d.conta.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- famosos ---------- */
+
+const ICONE_DA_AREA: Record<Categoria, IconName> = {
+  cinema: "clapper",
+  musica: "music",
+  esporte: "trophy",
+  letras: "file",
+  ciencia: "orbit",
+  politica: "flag",
+  outros: "users",
+};
+
+function Famosos({ d }: { d: FamososData }) {
+  const [mm, dd] = d.diaEMes.split("-");
+  const mes = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"][Number(mm) - 1];
+  return (
+    <div>
+      <p className="text-lg text-ivory/90">
+        Estas pessoas também fazem aniversário em <strong className="text-gold">{Number(dd)} de {mes}</strong>:
+      </p>
+      <ul className="mt-4 divide-y divide-gold/15">
+        {d.destaques.map((f) => (
+          <li key={f.id} className="flex items-start gap-4 py-3.5">
+            <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-violet/15 text-violet ring-1 ring-violet/30">
+              <Icon name={ICONE_DA_AREA[f.area]} className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-2xl font-semibold leading-tight text-ivory">
+                <a href={f.url} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
+                  {f.nome}
+                </a>{" "}
+                <span className="font-sans text-base font-normal text-mist">· {f.ano}</span>
+              </p>
+              <p className="mt-0.5 text-[0.95rem] text-mist">
+                {f.areaTitulo}
+                {f.brasileiro ? " · Brasil" : ""}
+                {f.descricao ? ` · ${f.descricao}` : ""}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {d.restantes.total > 0 && (
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-white/5 p-4 text-[0.95rem] text-mist">
+          <Icon name="lock" className="mt-0.5 size-4 shrink-0 text-gold" />
+          <span>
+            Mais <strong className="text-ivory">{d.restantes.total} pessoas</strong> fazem parte do capítulo completo (
+            {d.restantes.porArea.map((g) => `${g.quantidade} em ${g.titulo}`).join(", ")}).
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Brasil na época ---------- */
+
+function Estrelas({ n, de }: { n: number; de: number }) {
+  return (
+    <span className="inline-flex gap-1" role="img" aria-label={`${n} de ${de} títulos`}>
+      {Array.from({ length: de }, (_, i) => (
+        <Icon key={i} name="trophy" className={`size-6 ${i < n ? "text-gold" : "text-mist/30"}`} />
+      ))}
+    </span>
+  );
+}
+
+function fraseDaCopa(c: NonNullable<EpocaData["copas"]["copaMaisProxima"]>): string {
+  if (c.dias === 0) return `Você nasceu no dia da final da Copa de ${c.ano} (campeão: ${c.campeao}).`;
+  const n = Math.abs(c.dias);
+  const un = n === 1 ? "dia" : "dias";
+  return c.dias > 0
+    ? `Você nasceu ${n} ${un} antes da final da Copa de ${c.ano} (campeão: ${c.campeao}).`
+    : `Você nasceu ${n} ${un} depois da final da Copa de ${c.ano} (campeão: ${c.campeao}).`;
+}
+
+function Epoca({ d }: { d: EpocaData }) {
+  const p = d.presidente;
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <div className="rounded-xl bg-white/5 p-5">
+        <p className="rotulo text-[0.65rem]">Presidente do Brasil</p>
+        {p ? (
+          <>
+            <p className="mt-2 font-display text-3xl font-semibold leading-tight text-ivory">{p.nome}</p>
+            <p className="mt-2 text-sm text-mist">
+              No cargo desde {dataCurta(p.inicio)}
+              {p.fim ? `, até ${dataCurta(p.fim)}` : ", até hoje"}.
+            </p>
+          </>
+        ) : (
+          <p className="mt-2 text-mist">Sem registro para esta data.</p>
+        )}
+      </div>
+      <div className="rounded-xl bg-white/5 p-5">
+        <p className="rotulo text-[0.65rem]">Sua geração</p>
+        <p className="mt-2 font-display text-3xl font-semibold leading-tight text-ivory">{d.geracao.nome}</p>
+        <p className="mt-2 text-sm text-mist">
+          Nascidos em {d.geracao.faixa}. {d.geracao.texto}
+        </p>
+      </div>
+      <div className="rounded-xl bg-white/5 p-5">
+        <p className="rotulo text-[0.65rem]">Copas do Mundo</p>
+        <p className="mt-2 flex items-center gap-3">
+          <Estrelas n={d.copas.titulosDoBrasil} de={5} />
+        </p>
+        <p className="mt-2 text-sm text-mist">
+          {d.copas.titulosDoBrasil === 0
+            ? "Quando você nasceu, o Brasil ainda não tinha sido campeão do mundo."
+            : `Quando você nasceu, o Brasil tinha ${d.copas.titulosDoBrasil} ${d.copas.titulosDoBrasil === 1 ? "título" : "títulos"} mundiais (${d.copas.anosDosTitulos.join(", ")}).`}
+          {d.copas.campeaoEmExercicio && ` O campeão do mundo era ${d.copas.campeaoEmExercicio.pais} (${d.copas.campeaoEmExercicio.ano}).`}
+        </p>
+        {d.copas.copaMaisProxima && <p className="mt-2 text-sm text-gold">{fraseDaCopa(d.copas.copaMaisProxima)}</p>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- lua, vida, dólar, salário, clima ---------- */
 
 function Lua({ d }: { d: LuaData }) {
   return (
     <div className="flex items-center gap-5">
       <MoonPhase p={d.anguloDeFase / 360} label={`${d.fase}, ${d.iluminacaoPercentual}% iluminada`} className="size-24 shrink-0" />
       <div>
-        <Destaque>{d.fase}</Destaque>
+        <Destaque className="text-[2.2rem]">{d.fase}</Destaque>
         <Linha>
           {d.iluminacaoPercentual}% iluminada · {numero(d.idadeDaLuaEmDias, 1)} dias desde a lua nova
         </Linha>
@@ -101,8 +388,8 @@ function Vida({ d }: { d: VidaData }) {
           ] as const
         ).map(([k, v]) => (
           <div key={k}>
-            <dt className="text-ink-soft">{k}</dt>
-            <dd className="font-display text-xl font-semibold text-night">{v}</dd>
+            <dt className="text-mist">{k}</dt>
+            <dd className="font-display text-2xl font-semibold text-gold">{v}</dd>
           </div>
         ))}
       </dl>
@@ -153,7 +440,7 @@ function Salario({ d }: { d: SalarioData }) {
       )}
       {nominal && d.realEmReaisDeHoje !== null && (
         <Linha>
-          Corrigido pela inflação, equivale a <strong className="text-ink">{reais(d.realEmReaisDeHoje)}</strong> em reais de {mesPorExtenso(d.mesDeReferencia)}.
+          Corrigido pela inflação, equivale a <strong className="text-ivory">{reais(d.realEmReaisDeHoje)}</strong> em reais de {mesPorExtenso(d.mesDeReferencia)}.
         </Linha>
       )}
       {d.proporcaoDoSalarioAtual !== null && (
@@ -179,24 +466,24 @@ function Clima({ d }: { d: ClimaData }) {
 
 /* ---------- capítulo pronto ou indisponível ---------- */
 
-function Indisponivel({ cap, onRetry }: { cap: ChapterUnavailable; onRetry?: () => void }) {
+function Indisponivel({ cap, onRetry, largo }: { cap: ChapterUnavailable; onRetry?: () => void; largo?: boolean }) {
   const ui = CHAPTER_UI[cap.id];
   return (
-    <article className="flex flex-col rounded-2xl border border-dashed border-ink/25 bg-paper-2/60 p-6" aria-labelledby={`cap-${cap.id}`}>
+    <article className={`flex flex-col rounded-2xl border border-dashed border-gold/30 bg-white/[0.03] p-6 ${largo ? "md:col-span-2" : ""}`} aria-labelledby={`cap-${cap.id}`}>
       <header className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink/10 text-ink-soft">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-mist">
           <Icon name={ui.icon} />
         </span>
-        <h3 id={`cap-${cap.id}`} className="font-display text-xl font-semibold text-night">
+        <h3 id={`cap-${cap.id}`} className="font-display text-2xl font-semibold text-ivory">
           {ui.title}
         </h3>
       </header>
-      <p className="mt-4 text-ink-soft">
-        <strong className="text-ink">{cap.retryable ? "Não deu para trazer agora. " : "Indisponível. "}</strong>
+      <p className="mt-4 text-mist">
+        <strong className="text-ivory">{cap.retryable ? "Não deu para trazer agora. " : "Indisponível. "}</strong>
         {cap.reason}
       </p>
       {cap.retryable && onRetry && (
-        <button type="button" onClick={onRetry} className="mt-4 self-start rounded-full border border-night px-4 py-2 text-sm font-semibold text-night transition hover:bg-night hover:text-paper">
+        <button type="button" onClick={onRetry} className="botao-fantasma mt-4 self-start !px-5 !py-2.5 text-sm">
           Tentar de novo
         </button>
       )}
@@ -204,20 +491,35 @@ function Indisponivel({ cap, onRetry }: { cap: ChapterUnavailable; onRetry?: () 
   );
 }
 
-export function CapituloGratis({ cap, onRetry }: { cap: Chapter; onRetry?: () => void }) {
-  if (cap.status === "unavailable") return <Indisponivel cap={cap} onRetry={onRetry} />;
+export function CapituloGratis({ cap, onRetry, largo = false }: { cap: Chapter; onRetry?: () => void; largo?: boolean }) {
+  if (cap.status === "unavailable") return <Indisponivel cap={cap} onRetry={onRetry} largo={largo} />;
   if (cap.status !== "ok") return null; // um capítulo gratuito nunca vem selado
+  const c = (conteudo: ReactNode) => (
+    <Casca cap={cap} largo={largo}>
+      {conteudo}
+    </Casca>
+  );
   switch (cap.id) {
     case "lua":
-      return <Casca cap={cap}><Lua d={cap.data as LuaData} /></Casca>;
+      return c(<Lua d={cap.data as LuaData} />);
+    case "signo":
+      return c(<Signo d={cap.data as SignoData} />);
+    case "chines":
+      return c(<Chines d={cap.data as ChinesData} />);
+    case "numero":
+      return c(<Numero d={cap.data as NumeroData} />);
+    case "famosos":
+      return c(<Famosos d={cap.data as FamososData} />);
+    case "epoca":
+      return c(<Epoca d={cap.data as EpocaData} />);
     case "vida_em_numeros":
-      return <Casca cap={cap}><Vida d={cap.data as VidaData} /></Casca>;
+      return c(<Vida d={cap.data as VidaData} />);
     case "dolar":
-      return <Casca cap={cap}><Dolar d={cap.data as DolarData} /></Casca>;
+      return c(<Dolar d={cap.data as DolarData} />);
     case "salario_minimo":
-      return <Casca cap={cap}><Salario d={cap.data as SalarioData} /></Casca>;
+      return c(<Salario d={cap.data as SalarioData} />);
     case "clima":
-      return <Casca cap={cap}><Clima d={cap.data as ClimaData} /></Casca>;
+      return c(<Clima d={cap.data as ClimaData} />);
     default:
       return null;
   }

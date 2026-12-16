@@ -94,3 +94,10 @@ export function zonedToUtc(date: YMD, hour: number, minute: number, tz: string):
   const second = guess - tzOffsetMinutes(first, tz) * 60_000;
   return new Date(second);
 }
+
+/** "HH:MM" do instante no fuso `tz` (usa o banco de fusos do runtime). */
+export function horaNoFuso(instante: Date, tz: string): string {
+  const parts = formatadorDoFuso(tz).formatToParts(instante);
+  const get = (type: string) => String(parts.find((p) => p.type === type)?.value ?? "0").padStart(2, "0");
+  return `${get("hour")}:${get("minute")}`;
+}

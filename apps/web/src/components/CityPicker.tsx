@@ -109,11 +109,11 @@ export function CityPicker({ value, onChange, error, describedBy, id }: Props) {
 
   if (value) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-ink/20 bg-white px-4 py-3">
-        <span className="font-medium text-night">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-gold/40 bg-void/70 px-4 py-3">
+        <span className="font-medium text-ivory">
           {value.nome}, {value.uf}
         </span>
-        <button type="button" onClick={limpar} className="rounded-full px-3 py-1 text-sm font-semibold text-dawn-ink underline underline-offset-4 hover:bg-paper-2">
+        <button type="button" onClick={limpar} className="rounded-full px-3 py-1 text-sm font-semibold text-gold underline underline-offset-4 hover:bg-white/10">
           Trocar<span className="sr-only"> cidade</span>
         </button>
       </div>
@@ -142,7 +142,7 @@ export function CityPicker({ value, onChange, error, describedBy, id }: Props) {
         }}
         onFocus={() => setAberto(true)}
         onKeyDown={aoTeclar}
-        className="w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base outline-none transition focus:border-night-2 aria-[invalid=true]:border-dawn-ink"
+        className="campo !text-base aria-[invalid=true]:border-rose"
       />
       <p id={statusId} className="sr-only" aria-live="polite">
         {estado === "buscando" && "Buscando cidades…"}
@@ -150,7 +150,7 @@ export function CityPicker({ value, onChange, error, describedBy, id }: Props) {
         {estado === "falhou" && "Não foi possível buscar cidades agora."}
       </p>
       {mostrarLista && (
-        <ul ref={lista} id={listId} role="listbox" aria-label="Cidades encontradas" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-ink/15 bg-white py-1 shadow-xl">
+        <ul ref={lista} id={listId} role="listbox" aria-label="Cidades encontradas" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-gold/30 bg-card py-1 shadow-2xl shadow-black/60">
           {opcoes.map((m, i) => (
             <li
               key={m.id}
@@ -160,16 +160,16 @@ export function CityPicker({ value, onChange, error, describedBy, id }: Props) {
               onMouseDown={(e) => e.preventDefault()} // não tira o foco do campo antes do clique
               onClick={() => escolher(m)}
               onMouseMove={() => setAtivo(i)}
-              className={`cursor-pointer px-4 py-2.5 ${i === ativo ? "bg-paper-2 text-night" : "text-ink"}`}
+              className={`cursor-pointer px-4 py-2.5 ${i === ativo ? "bg-violet/25 text-ivory" : "text-ivory"}`}
             >
-              {m.nome} <span className="text-ink-soft">· {m.uf}</span>
+              {m.nome} <span className="text-mist">· {m.uf}</span>
             </li>
           ))}
-          {estado === "buscando" && opcoes.length === 0 && <li className="px-4 py-3 text-sm text-ink-soft">Buscando…</li>}
+          {estado === "buscando" && opcoes.length === 0 && <li className="px-4 py-3 text-sm text-mist">Buscando…</li>}
           {estado === "pronto" && opcoes.length === 0 && (
-            <li className="px-4 py-3 text-sm text-ink-soft">Nenhuma cidade com esse nome. Confira a escrita (acentos não importam).</li>
+            <li className="px-4 py-3 text-sm text-mist">Nenhuma cidade com esse nome. Confira a escrita (acentos não importam).</li>
           )}
-          {estado === "falhou" && <li className="px-4 py-3 text-sm text-dawn-ink">Não conseguimos buscar agora. Tente de novo em instantes.</li>}
+          {estado === "falhou" && <li className="px-4 py-3 text-sm text-gold">Não conseguimos buscar agora. Tente de novo em instantes.</li>}
         </ul>
       )}
     </div>

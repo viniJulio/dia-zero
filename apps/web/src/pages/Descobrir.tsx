@@ -139,35 +139,35 @@ export function Descobrir({ variant, onJoin }: Props) {
     <main>
       <section className="mx-auto grid max-w-6xl items-start gap-12 px-5 py-12 sm:py-20 lg:grid-cols-[1fr_1fr]">
         <div>
-          <MoonRow className="mb-6 h-5 w-64 text-night" />
-          <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-night sm:text-6xl">
-            Como era o mundo no dia em que você <em className="font-medium italic text-dawn-ink">nasceu?</em>
+          <MoonRow className="mb-6 h-5 w-64 text-ivory" />
+          <h1 className="titulo text-5xl sm:text-6xl">
+            O que o céu e o mundo diziam no dia em que você <em className="brilho-ouro font-medium italic">nasceu?</em>
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
-            Conte a data e a cidade. Em segundos você vê a lua, o dólar, o salário mínimo, o clima e os números da sua vida — cada um com a fonte e a indicação
-            de quando é estimativa.
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-mist">
+            Conte a data e a cidade. Em segundos você vê o seu signo, a Lua, o seu animal chinês, as pessoas famosas que nasceram no mesmo dia, o dólar, o
+            salário mínimo e o clima. Cada um com a fonte e a indicação de quando é tradição ou estimativa.
           </p>
-          <ul className="mt-6 space-y-2 text-ink-soft">
+          <ul className="mt-6 space-y-2 text-mist">
             <li>De graça, sem cadastro.</li>
             <li>
               Não guardamos a sua data nem a sua cidade.{" "}
-              <Link to="privacidade" className="font-semibold text-dawn-ink underline underline-offset-2">
+              <Link to="privacidade" className="font-semibold text-gold underline underline-offset-2">
                 Como tratamos os dados
               </Link>
             </li>
           </ul>
           {PREVIEW && (
-            <p className="mt-6 rounded-xl border border-sun/60 bg-sun/20 px-4 py-3 text-sm text-night">
+            <p className="mt-6 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-ivory">
               <strong>Esta é uma prévia.</strong> Os cálculos são os mesmos do site, mas aqui não há acesso à internet: o <strong>clima</strong> e os capítulos que
               consultam o Wikidata aparecem como indisponíveis. Cadastro de e-mail e estatísticas também não funcionam nesta prévia.
             </p>
           )}
         </div>
 
-        <form onSubmit={aoEnviar} noValidate className="rounded-3xl border border-ink/10 bg-white p-6 shadow-xl shadow-night/5 sm:p-8" aria-busy={carregando}>
+        <form onSubmit={aoEnviar} noValidate className="cartao-destaque p-6 sm:p-8" aria-busy={carregando}>
           <div>
-            <label htmlFor={idNome} className="block font-semibold text-night">
-              Seu nome <span className="font-normal text-ink-soft">(opcional)</span>
+            <label htmlFor={idNome} className="block font-semibold text-ivory">
+              Seu nome <span className="font-normal text-mist">(opcional)</span>
             </label>
             <input
               id={idNome}
@@ -177,13 +177,13 @@ export function Descobrir({ variant, onJoin }: Props) {
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               disabled={carregando}
-              className="mt-1.5 w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base outline-none transition focus:border-night-2"
+              className="campo mt-1.5"
             />
-            <p className="mt-1.5 text-sm text-ink-soft">Só personaliza a tela e o cartão. Não sai do seu navegador.</p>
+            <p className="mt-1.5 text-sm text-mist">Só personaliza a tela e o cartão. Não sai do seu navegador.</p>
           </div>
 
           <div className="mt-5">
-            <label htmlFor={idNascimento} className="block font-semibold text-night">
+            <label htmlFor={idNascimento} className="block font-semibold text-ivory">
               Data de nascimento
             </label>
             <input
@@ -197,16 +197,16 @@ export function Descobrir({ variant, onJoin }: Props) {
               disabled={carregando}
               aria-invalid={erros.nascimento ? true : undefined}
               aria-describedby={erros.nascimento ? idErroData : undefined}
-              className="mt-1.5 w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base outline-none transition focus:border-night-2 aria-[invalid=true]:border-dawn-ink"
+              className="campo mt-1.5"
             />
-            <p id={idErroData} role="alert" className="mt-1.5 min-h-5 text-sm font-medium text-dawn-ink">
+            <p id={idErroData} role="alert" className="mt-1.5 min-h-5 text-sm font-medium text-gold">
               {erros.nascimento}
             </p>
           </div>
 
           <div className="mt-2">
-            <label htmlFor={idHora} className="block font-semibold text-night">
-              Hora de nascimento <span className="font-normal text-ink-soft">(opcional)</span>
+            <label htmlFor={idHora} className="block font-semibold text-ivory">
+              Hora de nascimento <span className="font-normal text-mist">(opcional)</span>
             </label>
             <input
               id={idHora}
@@ -214,36 +214,36 @@ export function Descobrir({ variant, onJoin }: Props) {
               value={hora}
               onChange={(e) => setHora(e.target.value)}
               disabled={carregando}
-              className="mt-1.5 w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base outline-none transition focus:border-night-2"
+              className="campo mt-1.5"
             />
-            <p className="mt-1.5 text-sm text-ink-soft">Deixe em branco se não souber: a lua será calculada para o meio-dia.</p>
+            <p className="mt-1.5 text-sm text-mist">Deixe em branco se não souber: a Lua será calculada para o meio-dia e o ascendente (parte do mapa astral completo) não poderá ser calculado.</p>
           </div>
 
           <div className="mt-5">
-            <span className="block font-semibold text-night" id={`${idErroCidade}-rotulo`}>
+            <span className="block font-semibold text-ivory" id={`${idErroCidade}-rotulo`}>
               Cidade onde nasceu
             </span>
             <div className="mt-1.5" role="group" aria-labelledby={`${idErroCidade}-rotulo`}>
               <CityPicker id={idCidade} value={cidade} onChange={setCidade} error={erros.cidade} describedBy={erros.cidade ? idErroCidade : undefined} />
             </div>
-            <p id={idErroCidade} role="alert" className="mt-1.5 min-h-5 text-sm font-medium text-dawn-ink">
+            <p id={idErroCidade} role="alert" className="mt-1.5 min-h-5 text-sm font-medium text-gold">
               {erros.cidade}
             </p>
           </div>
 
-          <p role="alert" className="mt-2 min-h-5 text-sm font-medium text-dawn-ink">
+          <p role="alert" className="mt-2 min-h-5 text-sm font-medium text-gold">
             {erros.geral}
           </p>
 
           <button
             type="submit"
             disabled={carregando}
-            className="mt-3 w-full rounded-full bg-dawn px-7 py-4 text-base font-bold text-night shadow-lg shadow-dawn/30 transition hover:brightness-105 disabled:opacity-70"
+            className="botao-ouro mt-3 w-full"
           >
             {carregando ? "Consultando as fontes…" : "Descobrir o meu dia"}
           </button>
           {carregando && (
-            <p role="status" className="mt-3 text-center text-sm text-ink-soft">
+            <p role="status" className="mt-3 text-center text-sm text-mist">
               {PREVIEW ? "Calculando…" : "Pode levar alguns segundos: buscamos o clima numa fonte da NASA."}
             </p>
           )}

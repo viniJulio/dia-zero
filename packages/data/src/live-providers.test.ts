@@ -3,6 +3,7 @@ import { parseISODate } from "./dates";
 import type { FetchLike } from "./net";
 import efemeridesSnap from "./data/efemerides.json";
 import { efemerides, type EfemeridesSnapshot } from "./efemerides";
+import type { FamososSnapshot } from "./famosos";
 import { clima, resumoDaChuva } from "./weather";
 import { _internal, evento, mesmoDia, parseItems } from "./wikidata";
 
@@ -257,7 +258,7 @@ describe("mesmoDia (nascidos na mesma data)", () => {
   });
 
   it("nada encontrado: indisponível sem nova tentativa (não inventa)", async () => {
-    const c = await mesmoDia(D("1990-01-15"), { fetch: routed({}) });
+    const c = await mesmoDia(D("1990-01-15"), { fetch: routed({}) }, { dias: {} });
     expect(c.status).toBe("unavailable");
     if (c.status === "unavailable") {
       expect(c.retryable).toBe(false);
@@ -400,16 +401,31 @@ describe("plano B integrado (mesmo dia / evento)", () => {
     },
   };
 
+  const FAMOSOS: FamososSnapshot = {
+    dias: {
+      "05-20": {
+        br: [["Q12", "Craque Brasileiro", "futebolista brasileiro", 40, 1975, "esporte"]],
+        mundo: [["Q11", "Cantora Famosa", "cantora", 80, 1948, "musica"]],
+      },
+    },
+  };
+
   it("criança: sem ninguém na data exata, mostra o mesmo dia e mês em outros anos, rotulado", async () => {
-    const c = await mesmoDia(D("2012-05-20"), semData, SNAP);
+    const c = await mesmoDia(D("2012-05-20"), semData, FAMOSOS);
     expect(c.status).toBe("ok");
     if (c.status !== "ok") return;
     expect(c.data.modo).toBe("mesmo_dia_do_ano");
     expect(c.data.noMundo.length + c.data.noBrasil.length).toBeGreaterThan(0);
     for (const i of [...c.data.noMundo, ...c.data.noBrasil]) expect(typeof i.ano).toBe("number");
-    expect(c.sources.map((x) => x.name).join(" ")).toMatch(/Wikipédia/);
-    expect(c.sources.find((x) => x.name.includes("Wikipédia"))?.license).toMatch(/CC BY-SA/);
+    expect(c.data.noBrasil[0]?.nome).toBe("Craque Brasileiro");
+    expect(c.data.noMundo[0]?.ano).toBe(1948);
+    expect(c.sources.map((x) => x.name).join(" ")).toMatch(/Wikidata/);
     expect(c.notes.join(" ")).toMatch(/Ninguém com verbete nasceu exatamente nesta data/);
+  });
+
+  it("criança: dia sem ninguém no snapshot de famosos => indisponível, com motivo", async () => {
+    const c = await mesmoDia(D("2012-05-21"), semData, FAMOSOS);
+    expect(c.status).toBe("unavailable");
   });
 
   it("evento: mesmo dia e mês, rotulado", async () => {
@@ -427,7 +443,7 @@ describe("plano B integrado (mesmo dia / evento)", () => {
       hosts.push(new URL(url).host);
       return json(sparql());
     };
-    await mesmoDia(D("2012-05-20"), { fetch }, SNAP);
+    await mesmoDia(D("2012-05-20"), { fetch }, FAMOSOS);
     await evento(D("2012-05-20"), { fetch }, SNAP);
     expect(new Set(hosts)).toEqual(new Set(["query.wikidata.org"]));
   });
@@ -439,13 +455,13 @@ describe("plano B integrado (mesmo dia / evento)", () => {
   });
 
   it("Wikidata fora do ar NÃO aciona o plano B (mostraria como 'sem resultado' algo que talvez exista)", async () => {
-    const c = await mesmoDia(D("2012-05-20"), { fetch: routed({ brazilFails: true, worldFails: true }) }, SNAP);
+    const c = await mesmoDia(D("2012-05-20"), { fetch: routed({ brazilFails: true, worldFails: true }) }, FAMOSOS);
     expect(c.status).toBe("unavailable");
     if (c.status === "unavailable") expect(c.retryable).toBe(true);
   });
 
   it("dia que não está no snapshot: indisponível, sem inventar (não retentável)", async () => {
-    const c = await mesmoDia(D("2012-07-07"), semData, SNAP);
+    const c = await mesmoDia(D("2012-07-07"), semData, FAMOSOS);
     expect(c.status).toBe("unavailable");
     if (c.status === "unavailable") expect(c.retryable).toBe(false);
   });
